@@ -1,0 +1,15 @@
+.pagina-login {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 1rem;
+}
+
+.pagina-login main {
+    width: 100%;
+    max-width: 24rem;
+    padding: 2rem;
+    background: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+}
