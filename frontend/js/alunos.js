@@ -1,4 +1,4 @@
-import { listarAlunos, cadastrarAluno, excluirAluno } from "../api/alunos.js";
+import { listarAlunos, cadastrarAluno, excluirAluno, editarAluno } from "../api/alunos.js";
 import { lerToken, apagarToken } from "../api/token.js";
 
 const lista = document.querySelector("#lista-alunos");
@@ -9,6 +9,10 @@ const formAluno = document.querySelector("#form-aluno");
 const campoNome = document.querySelector("#nome");
 const campoContato = document.querySelector("#contato");
 const botaoCadastrar = formAluno.querySelector("button");
+const tituloFormulario = document.querySelector("#titulo-formulario");
+const botaoCancelar = document.querySelector("#botao-cancelar");
+
+let alunoEmEdicao = null;
 
 function tratarErro(erro, textoPadrao) {
     if (erro.status === 401) {
@@ -31,10 +35,43 @@ async function confirmarExclusao(aluno) {
     mensagem.textContent = "";
     try {
         await excluirAluno(aluno.id);
+        if (alunoEmEdicao && alunoEmEdicao.id === aluno.id) {
+            sairDaEdicao();
+        }
         await carregarAlunos();
     } catch (erro) {
         tratarErro(erro, "Não foi possível excluir o aluno.");
     }
+}
+
+async function alternarAtivo(aluno) {
+    mensagem.textContent = "";
+    try {
+        await editarAluno(aluno.id, { ativo: !aluno.ativo });
+        await carregarAlunos();
+    } catch (erro) {
+        tratarErro(erro, "Não foi possível alterar a situação do aluno.");
+    }
+}
+
+function iniciarEdicao(aluno) {
+    alunoEmEdicao = aluno;
+    campoNome.value = aluno.nome;
+    campoContato.value = aluno.contato ?? "";
+    tituloFormulario.textContent = "Editar aluno";
+    botaoCadastrar.textContent = "Salvar";
+    botaoCancelar.hidden = false;
+    mensagem.textContent = "";
+    formAluno.scrollIntoView();
+    campoNome.focus();
+}
+
+function sairDaEdicao() {
+    alunoEmEdicao = null;
+    formAluno.reset();
+    tituloFormulario.textContent = "Novo aluno";
+    botaoCadastrar.textContent = "Cadastrar";
+    botaoCancelar.hidden = true;
 }
 
 function irParaLogin() {
@@ -62,8 +99,27 @@ function montarLinha(aluno) {
     botaoExcluir.setAttribute("aria-label", `Excluir ${aluno.nome}`);
     botaoExcluir.addEventListener("click", () => confirmarExclusao(aluno));
 
+    const botaoAlternar = document.createElement("button");
+    botaoAlternar.type = "button";
+    botaoAlternar.className = "botao-secundario";
+    const acao = aluno.ativo ? "Desativar" : "Ativar";
+    botaoAlternar.textContent = acao;
+    botaoAlternar.setAttribute("aria-label", `${acao} ${aluno.nome}`);
+    botaoAlternar.addEventListener("click", () => alternarAtivo(aluno));
+
+    const botaoEditar = document.createElement("button");
+    botaoEditar.type = "button";
+    botaoEditar.className = "botao-secundario";
+    botaoEditar.textContent = "Editar";
+    botaoEditar.setAttribute("aria-label", `Editar ${aluno.nome}`);
+    botaoEditar.addEventListener("click", () => iniciarEdicao(aluno));
+
+    const grupoAcoes = document.createElement("div");
+    grupoAcoes.className = "acoes";
+    grupoAcoes.append(botaoEditar, botaoAlternar, botaoExcluir);
+
     const celulaAcoes = document.createElement("td");
-    celulaAcoes.append(botaoExcluir);
+    celulaAcoes.append(grupoAcoes);
 
     linha.append(
         criarCelula(aluno.nome),
@@ -100,12 +156,18 @@ formAluno.addEventListener("submit", async (evento) => {
         const nome = campoNome.value.trim();
         const contato = campoContato.value.trim() || null;
 
-        await cadastrarAluno(nome, contato);
-        formAluno.reset();
+        if (alunoEmEdicao) {
+            await editarAluno(alunoEmEdicao.id, { nome, contato });
+            sairDaEdicao();
+        } else {
+            await cadastrarAluno(nome, contato);
+            formAluno.reset();
+        }
         campoNome.focus();
         await carregarAlunos();
+
     } catch (erro) {
-        tratarErro(erro, "Não foi possível cadastrar o aluno.");
+        tratarErro(erro, "Não foi possível salvar o aluno.");
     } finally {
         botaoCadastrar.disabled = false;
     }
@@ -118,5 +180,7 @@ async function iniciar() {
     }
     await carregarAlunos();
 }
+
+botaoCancelar.addEventListener("click", sairDaEdicao);
 
 iniciar();

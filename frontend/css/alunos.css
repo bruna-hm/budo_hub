@@ -110,3 +110,19 @@
 .botao-excluir:hover {
     background: var(--erro-fundo);
 }
+
+.acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.botao-secundario {
+    background: transparent;
+    color: var(--destaque);
+    border: 1px solid var(--destaque);
+}
+
+.botao-secundario:hover {
+    background: var(--fundo);
+}

@@ -17,7 +17,7 @@
     <p id="mensagem" role="alert"></p>
 
     <section class="cadastro">
-      <h2>Novo aluno</h2>
+      <h2 id="titulo-formulario">Novo aluno</h2>
       <form id="form-aluno">
         <label for="nome">Nome</label>
         <input id="nome" name="nome" type="text" autocomplete="off" required>
@@ -26,6 +26,7 @@
         <input id="contato" name="contato" type="text" autocomplete="off">
 
         <button type="submit">Cadastrar</button>
+        <button type="button" id="botao-cancelar" class="botao-secundario" hidden>Cancelar edição</button>
       </form>
     </section>
 
