@@ -106,3 +106,31 @@ button:focus-visible {
 #mensagem:empty {
     display: none;
 }
+
+nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+}
+
+nav a {
+    padding: 0.3rem 0.6rem;
+    border-bottom: 2px solid transparent;
+    color: var(--texto-suave);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+nav a:hover {
+    color: var(--texto);
+}
+
+nav a[aria-current="page"] {
+    border-bottom-color: var(--destaque);
+    color: var(--destaque);
+}
+
+nav a:focus-visible {
+    outline: 3px solid var(--destaque);
+    outline-offset: 2px;
+}

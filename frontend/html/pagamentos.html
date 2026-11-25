@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pagamentos</title>
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/pagamentos.css">
+</head>
+<body class="pagina-pagamentos">
+  <header>
+    <h1>Pagamentos</h1>
+    <nav aria-label="Principal">
+      <a href="./alunos.html">Alunos</a>
+      <a href="./aulas.html">Aulas</a>
+      <a href="./pagamentos.html" aria-current="page">Pagamentos</a>
+    </nav>
+    <button type="button" id="botao-sair">Sair</button>
+  </header>
+
+  <main>
+    <p id="mensagem" role="alert"></p>
+
+    <section class="cadastro">
+      <h2>Aluno</h2>
+      <label for="aluno">Escolha o aluno</label>
+      <select id="aluno"></select>
+    </section>
+
+    <section class="cadastro">
+      <h2>Novo pagamento</h2>
+      <form id="form-pagamento">
+        <label for="mes">Mês de referência</label>
+        <input id="mes" name="mes" type="month" placeholder="AAAA-MM" pattern="\d{4}-\d{2}" required>
+
+        <label for="valor">Valor (R$)</label>
+        <input id="valor" name="valor" type="text" inputmode="decimal" placeholder="150,00" autocomplete="off" required>
+
+        <label for="data-pagamento">Data do pagamento</label>
+        <input id="data-pagamento" name="data-pagamento" type="date">
+
+        <label for="status">Status</label>
+        <select id="status" name="status">
+          <option value="pago">Pago</option>
+          <option value="pendente">Pendente</option>
+        </select>
+
+        <button type="submit">Cadastrar</button>
+      </form>
+    </section>
+
+    <div class="tabela-rolagem">
+      <table>
+        <caption class="so-leitor">Pagamentos do aluno</caption>
+        <thead>
+          <tr>
+            <th scope="col">Mês</th>
+            <th scope="col" class="valor">Valor</th>
+            <th scope="col">Pago em</th>
+            <th scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody id="lista-pagamentos"></tbody>
+      </table>
+    </div>
+
+    <p id="vazio" hidden>Nenhum pagamento para este aluno.</p>
+  </main>
+
+  <script type="module" src="../js/pagamentos.js"></script>
+</body>
+</html>

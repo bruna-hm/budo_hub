@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aulas</title>
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/aulas.css">
+</head>
+<body class="pagina-aulas">
+  <header>
+    <h1>Aulas</h1>
+    <nav aria-label="Principal">
+      <a href="./alunos.html">Alunos</a>
+      <a href="./aulas.html" aria-current="page">Aulas</a>
+      <a href="./pagamentos.html">Pagamentos</a>
+    </nav>
+    <button type="button" id="botao-sair">Sair</button>
+  </header>
+
+  <main>
+    <p id="mensagem" role="alert"></p>
+
+    <section class="cadastro">
+      <h2 id="titulo-formulario">Nova aula</h2>
+      <form id="form-aula">
+        <label for="data">Data</label>
+        <input id="data" name="data" type="date" required>
+
+        <label for="assunto">Assunto</label>
+        <input id="assunto" name="assunto" type="text" autocomplete="off" required>
+
+        <label for="status">Status</label>
+        <select id="status" name="status">
+          <option value="agendada">Agendada</option>
+          <option value="realizada">Realizada</option>
+          <option value="cancelada">Cancelada</option>
+          <option value="remarcada">Remarcada</option>
+        </select>
+
+        <button type="submit">Cadastrar</button>
+        <button type="button" id="botao-cancelar" class="botao-secundario" hidden>Cancelar edição</button>
+      </form>
+    </section>
+
+    <section class="cadastro">
+      <h2>Vincular aluno a uma aula</h2>
+      <form id="form-vinculo">
+        <label for="vinculo-aula">Aula</label>
+        <select id="vinculo-aula" required></select>
+
+        <label for="vinculo-aluno">Aluno</label>
+        <select id="vinculo-aluno" required></select>
+
+        <button type="submit">Vincular</button>
+      </form>
+      <p id="aviso-vinculo" role="status"></p>
+    </section>
+
+    <div class="tabela-rolagem">
+      <table>
+        <caption class="so-leitor">Lista de aulas</caption>
+        <thead>
+          <tr>
+            <th scope="col">Data</th>
+            <th scope="col">Assunto</th>
+            <th scope="col">Status</th>
+            <th scope="col">Ações</th>
+          </tr>
+        </thead>
+        <tbody id="lista-aulas"></tbody>
+      </table>
+    </div>
+
+    <p id="vazio" hidden>Nenhuma aula cadastrada.</p>
+  </main>
+
+  <script type="module" src="../js/aulas.js"></script>
+</body>
+</html>

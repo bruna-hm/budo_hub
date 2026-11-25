@@ -1,0 +1,149 @@
+.pagina-aulas header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    max-width: 56rem;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 0;
+}
+
+.pagina-aulas header h1 {
+    margin: 0;
+}
+
+.pagina-aulas header button {
+    margin-top: 0;
+}
+
+.pagina-aulas main {
+    max-width: 56rem;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 3rem;
+}
+
+.cadastro {
+    margin-bottom: 1.5rem;
+    padding: 1.25rem 1.5rem;
+    background: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+}
+
+.cadastro h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.1rem;
+}
+
+.cadastro form {
+    max-width: 28rem;
+}
+
+select {
+    width: 100%;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+    background: var(--fundo);
+    color: inherit;
+    font: inherit;
+}
+
+#aviso-vinculo {
+    margin: 0.75rem 0 0;
+    color: var(--destaque);
+    font-size: 0.9rem;
+}
+
+#aviso-vinculo:empty {
+    display: none;
+}
+
+.tabela-rolagem {
+    overflow-x: auto;
+    background: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+}
+
+.pagina-aulas table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.pagina-aulas th,
+.pagina-aulas td {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--borda);
+    text-align: left;
+}
+
+.pagina-aulas th {
+    font-size: 0.85rem;
+    color: var(--texto-suave);
+}
+
+.pagina-aulas tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.pagina-aulas td button {
+    margin-top: 0;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.85rem;
+}
+
+.situacao {
+    display: inline-block;
+    padding: 0.1rem 0.6rem;
+    border: 1px solid var(--borda);
+    border-radius: 999px;
+    font-size: 0.85rem;
+    color: var(--texto-suave);
+}
+
+.situacao.ativo {
+    border-color: var(--destaque);
+    color: var(--destaque);
+}
+
+.acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.botao-secundario {
+    background: transparent;
+    color: var(--destaque);
+    border: 1px solid var(--destaque);
+}
+
+.botao-secundario:hover {
+    background: var(--fundo);
+}
+
+.botao-excluir {
+    background: transparent;
+    color: var(--erro);
+    border: 1px solid var(--erro);
+}
+
+.botao-excluir:hover {
+    background: var(--erro-fundo);
+}
+
+.so-leitor {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+#vazio {
+    margin-top: 1rem;
+    color: var(--texto-suave);
+}
