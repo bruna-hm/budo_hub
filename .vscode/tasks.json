@@ -1,0 +1,39 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "API",
+            "type": "shell",
+            "command": "uv run --env-file .env fastapi dev",
+            "isBackground": true,
+            "problemMatcher": [],
+            "presentation": {
+                "panel": "dedicated",
+                "group": "servidores"
+            }
+        },
+        {
+            "label": "Frontend",
+            "type": "shell",
+            "command": "python -m http.server 5500",
+            "options": {
+                "cwd": "${workspaceFolder}/frontend"
+            },
+            "isBackground": true,
+            "problemMatcher": [],
+            "presentation": {
+                "panel": "dedicated",
+                "group": "servidores"
+            }
+        },
+        {
+            "label": "Dev (API + Frontend)",
+            "dependsOn": [
+                "API",
+                "Frontend"
+            ],
+            "dependsOrder": "parallel",
+            "problemMatcher": []
+        }
+    ]
+}
