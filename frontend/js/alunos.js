@@ -5,23 +5,96 @@ const lista = document.querySelector("#lista-alunos");
 const mensagem = document.querySelector("#mensagem");
 const vazio = document.querySelector("#vazio");
 const botaoSair = document.querySelector("#botao-sair");
+const botaoNovo = document.querySelector("#botao-novo");
+const modal = document.querySelector("#modal-aluno");
+const tituloFormulario = document.querySelector("#titulo-formulario");
+const mensagemModal = document.querySelector("#mensagem-modal");
 const formAluno = document.querySelector("#form-aluno");
 const campoNome = document.querySelector("#nome");
 const campoContato = document.querySelector("#contato");
-const botaoCadastrar = formAluno.querySelector("button");
-const tituloFormulario = document.querySelector("#titulo-formulario");
+const botaoSalvar = document.querySelector("#botao-salvar");
 const botaoCancelar = document.querySelector("#botao-cancelar");
+const campoBusca = document.querySelector("#busca");
+const selectOrdem = document.querySelector("#ordem");
 
+let todosAlunos = [];
 let alunoEmEdicao = null;
 
-function tratarErro(erro, textoPadrao) {
+function irParaLogin() {
+    window.location.replace("./login.html");
+}
+
+function tratarErro(erro, textoPadrao, alvo = mensagem) {
     if (erro.status === 401) {
         apagarToken();
         irParaLogin();
         return;
     }
-    mensagem.textContent =
+    alvo.textContent =
         typeof erro.detail === "string" ? erro.detail : textoPadrao;
+}
+
+function criarCelula(texto, rotulo) {
+    const celula = document.createElement("td");
+    celula.textContent = texto;
+    celula.dataset.rotulo = rotulo;
+    return celula;
+}
+
+function montarLinha(aluno) {
+    const linha = document.createElement("tr");
+
+    const selo = document.createElement("span");
+    selo.className = aluno.ativo ? "situacao ativo" : "situacao";
+    selo.textContent = aluno.ativo ? "Ativo" : "Inativo";
+    const celulaSituacao = document.createElement("td");
+    celulaSituacao.append(selo);
+    celulaSituacao.dataset.rotulo = "Situação";
+
+    const botaoEditar = document.createElement("button");
+    botaoEditar.type = "button";
+    botaoEditar.className = "botao-secundario";
+    botaoEditar.textContent = "Editar";
+    botaoEditar.setAttribute("aria-label", `Editar ${aluno.nome}`);
+    botaoEditar.addEventListener("click", () => iniciarEdicao(aluno));
+
+    const botaoAlternar = document.createElement("button");
+    botaoAlternar.type = "button";
+    botaoAlternar.className = "botao-secundario";
+    const acao = aluno.ativo ? "Desativar" : "Ativar";
+    botaoAlternar.textContent = acao;
+    botaoAlternar.setAttribute("aria-label", `${acao} ${aluno.nome}`);
+    botaoAlternar.addEventListener("click", () => alternarAtivo(aluno));
+
+    const botaoExcluir = document.createElement("button");
+    botaoExcluir.type = "button";
+    botaoExcluir.className = "botao-excluir";
+    botaoExcluir.textContent = "Excluir";
+    botaoExcluir.setAttribute("aria-label", `Excluir ${aluno.nome}`);
+    botaoExcluir.addEventListener("click", () => confirmarExclusao(aluno));
+
+    const grupoAcoes = document.createElement("div");
+    grupoAcoes.className = "acoes";
+    grupoAcoes.append(botaoEditar, botaoAlternar, botaoExcluir);
+
+    const celulaAcoes = document.createElement("td");
+    celulaAcoes.append(grupoAcoes);
+
+    linha.append(
+        criarCelula(aluno.nome, "Nome"),
+        criarCelula(aluno.contato ?? "", "Contato"),
+        celulaSituacao,
+        celulaAcoes,
+    );
+    return linha;
+}
+
+function mostrarAlunos(alunos) {
+    lista.replaceChildren();
+    vazio.hidden = alunos.length > 0;
+    for (const aluno of alunos) {
+        lista.append(montarLinha(aluno));
+    }
 }
 
 async function confirmarExclusao(aluno) {
@@ -35,9 +108,6 @@ async function confirmarExclusao(aluno) {
     mensagem.textContent = "";
     try {
         await excluirAluno(aluno.id);
-        if (alunoEmEdicao && alunoEmEdicao.id === aluno.id) {
-            sairDaEdicao();
-        }
         await carregarAlunos();
     } catch (erro) {
         tratarErro(erro, "Não foi possível excluir o aluno.");
@@ -59,119 +129,55 @@ function iniciarEdicao(aluno) {
     campoNome.value = aluno.nome;
     campoContato.value = aluno.contato ?? "";
     tituloFormulario.textContent = "Editar aluno";
-    botaoCadastrar.textContent = "Salvar";
-    botaoCancelar.hidden = false;
-    mensagem.textContent = "";
-    formAluno.scrollIntoView();
-    campoNome.focus();
+    botaoSalvar.textContent = "Salvar";
+    mensagemModal.textContent = "";
+    modal.showModal();
 }
 
 function sairDaEdicao() {
     alunoEmEdicao = null;
     formAluno.reset();
     tituloFormulario.textContent = "Novo aluno";
-    botaoCadastrar.textContent = "Cadastrar";
-    botaoCancelar.hidden = true;
+    botaoSalvar.textContent = "Cadastrar";
+    mensagemModal.textContent = "";
 }
 
-function irParaLogin() {
-    window.location.replace("./login.html");
+function normalizar(texto) {
+    return texto
+        .normalize("NFD")
+        .replace(/\p{Diacritic}/gu, "")
+        .toLowerCase();
 }
 
-function criarCelula(texto) {
-    const celula = document.createElement("td");
-    celula.textContent = texto;
-    return celula;
-}
+function aplicarFiltros() {
+    const termo = normalizar(campoBusca.value.trim());
 
-function montarLinha(aluno) {
-    const linha = document.createElement("tr");
-
-    const situacao = document.createElement("span");
-    situacao.className = aluno.ativo ? "situacao ativo" : "situacao";
-    situacao.textContent = aluno.ativo ? "Ativo" : "Inativo";
-    const celulaSituacao = document.createElement("td");
-    celulaSituacao.append(situacao);
-    const botaoExcluir = document.createElement("button");
-    botaoExcluir.type = "button";
-    botaoExcluir.className = "botao-excluir";
-    botaoExcluir.textContent = "Excluir";
-    botaoExcluir.setAttribute("aria-label", `Excluir ${aluno.nome}`);
-    botaoExcluir.addEventListener("click", () => confirmarExclusao(aluno));
-
-    const botaoAlternar = document.createElement("button");
-    botaoAlternar.type = "button";
-    botaoAlternar.className = "botao-secundario";
-    const acao = aluno.ativo ? "Desativar" : "Ativar";
-    botaoAlternar.textContent = acao;
-    botaoAlternar.setAttribute("aria-label", `${acao} ${aluno.nome}`);
-    botaoAlternar.addEventListener("click", () => alternarAtivo(aluno));
-
-    const botaoEditar = document.createElement("button");
-    botaoEditar.type = "button";
-    botaoEditar.className = "botao-secundario";
-    botaoEditar.textContent = "Editar";
-    botaoEditar.setAttribute("aria-label", `Editar ${aluno.nome}`);
-    botaoEditar.addEventListener("click", () => iniciarEdicao(aluno));
-
-    const grupoAcoes = document.createElement("div");
-    grupoAcoes.className = "acoes";
-    grupoAcoes.append(botaoEditar, botaoAlternar, botaoExcluir);
-
-    const celulaAcoes = document.createElement("td");
-    celulaAcoes.append(grupoAcoes);
-
-    linha.append(
-        criarCelula(aluno.nome),
-        criarCelula(aluno.contato ?? ""),
-        celulaSituacao,
-        celulaAcoes
+    const filtrados = todosAlunos.filter((aluno) =>
+        normalizar(aluno.nome).includes(termo)
     );
-    return linha;
-}
 
-function mostrarAlunos(alunos) {
-    lista.replaceChildren();
-    vazio.hidden = alunos.length > 0;
-    for (const aluno of alunos) {
-        lista.append(montarLinha(aluno));
+    filtrados.sort((a, b) =>
+        a.nome.localeCompare(b.nome, "pt-BR", { sensitivity: "base" })
+    );
+    if (selectOrdem.value === "za") {
+        filtrados.reverse();
     }
+
+    vazio.textContent =
+        todosAlunos.length === 0
+            ? "Nenhum aluno cadastrado."
+            : "Nenhum aluno encontrado para essa busca.";
+    mostrarAlunos(filtrados);
 }
 
 async function carregarAlunos() {
     try {
-        const alunos = await listarAlunos();
-        mostrarAlunos(alunos);
+        todosAlunos = await listarAlunos();
+        aplicarFiltros();
     } catch (erro) {
         tratarErro(erro, "Não foi possível carregar os alunos.");
     }
 }
-
-formAluno.addEventListener("submit", async (evento) => {
-    evento.preventDefault();
-    mensagem.textContent = "";
-    botaoCadastrar.disabled = true;
-
-    try {
-        const nome = campoNome.value.trim();
-        const contato = campoContato.value.trim() || null;
-
-        if (alunoEmEdicao) {
-            await editarAluno(alunoEmEdicao.id, { nome, contato });
-            sairDaEdicao();
-        } else {
-            await cadastrarAluno(nome, contato);
-            formAluno.reset();
-        }
-        campoNome.focus();
-        await carregarAlunos();
-
-    } catch (erro) {
-        tratarErro(erro, "Não foi possível salvar o aluno.");
-    } finally {
-        botaoCadastrar.disabled = false;
-    }
-});
 
 async function iniciar() {
     if (!lerToken()) {
@@ -181,6 +187,44 @@ async function iniciar() {
     await carregarAlunos();
 }
 
-botaoCancelar.addEventListener("click", sairDaEdicao);
+botaoSair.addEventListener("click", () => {
+    apagarToken();
+    irParaLogin();
+});
+
+botaoNovo.addEventListener("click", () => {
+    sairDaEdicao();
+    modal.showModal();
+});
+
+botaoCancelar.addEventListener("click", () => modal.close());
+
+modal.addEventListener("close", sairDaEdicao);
+
+formAluno.addEventListener("submit", async (evento) => {
+    evento.preventDefault();
+    mensagemModal.textContent = "";
+    botaoSalvar.disabled = true;
+
+    try {
+        const nome = campoNome.value.trim();
+        const contato = campoContato.value.trim() || null;
+
+        if (alunoEmEdicao) {
+            await editarAluno(alunoEmEdicao.id, { nome, contato });
+        } else {
+            await cadastrarAluno(nome, contato);
+        }
+        modal.close();
+        await carregarAlunos();
+    } catch (erro) {
+        tratarErro(erro, "Não foi possível salvar o aluno.", mensagemModal);
+    } finally {
+        botaoSalvar.disabled = false;
+    }
+});
+
+campoBusca.addEventListener("input", aplicarFiltros);
+selectOrdem.addEventListener("change", aplicarFiltros);
 
 iniciar();

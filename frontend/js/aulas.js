@@ -19,13 +19,16 @@ const lista = document.querySelector("#lista-aulas");
 const mensagem = document.querySelector("#mensagem");
 const vazio = document.querySelector("#vazio");
 const botaoSair = document.querySelector("#botao-sair");
+const botaoNova = document.querySelector("#botao-nova");
 
+const modal = document.querySelector("#modal-aula");
 const tituloFormulario = document.querySelector("#titulo-formulario");
+const mensagemModal = document.querySelector("#mensagem-modal");
 const formAula = document.querySelector("#form-aula");
 const campoData = document.querySelector("#data");
 const campoAssunto = document.querySelector("#assunto");
 const campoStatus = document.querySelector("#status");
-const botaoSalvar = formAula.querySelector("button");
+const botaoSalvar = document.querySelector("#botao-salvar");
 const botaoCancelar = document.querySelector("#botao-cancelar");
 
 const formVinculo = document.querySelector("#form-vinculo");
@@ -40,13 +43,13 @@ function irParaLogin() {
     window.location.replace("./login.html");
 }
 
-function tratarErro(erro, textoPadrao) {
+function tratarErro(erro, textoPadrao, alvo = mensagem) {
     if (erro.status === 401) {
         apagarToken();
         irParaLogin();
         return;
     }
-    mensagem.textContent =
+    alvo.textContent =
         typeof erro.detail === "string" ? erro.detail : textoPadrao;
 }
 
@@ -128,10 +131,8 @@ function iniciarEdicao(aula) {
     campoStatus.value = aula.status;
     tituloFormulario.textContent = "Editar aula";
     botaoSalvar.textContent = "Salvar";
-    botaoCancelar.hidden = false;
-    mensagem.textContent = "";
-    formAula.scrollIntoView();
-    campoData.focus();
+    mensagemModal.textContent = "";
+    modal.showModal();
 }
 
 function sairDaEdicao() {
@@ -139,7 +140,7 @@ function sairDaEdicao() {
     formAula.reset();
     tituloFormulario.textContent = "Nova aula";
     botaoSalvar.textContent = "Cadastrar";
-    botaoCancelar.hidden = true;
+    mensagemModal.textContent = "";
 }
 
 async function confirmarExclusao(aula) {
@@ -153,9 +154,6 @@ async function confirmarExclusao(aula) {
     mensagem.textContent = "";
     try {
         await excluirAula(aula.id);
-        if (aulaEmEdicao && aulaEmEdicao.id === aula.id) {
-            sairDaEdicao();
-        }
         await carregarDados();
     } catch (erro) {
         tratarErro(erro, "Não foi possível excluir a aula.");
@@ -194,9 +192,18 @@ botaoSair.addEventListener("click", () => {
     irParaLogin();
 });
 
+botaoNova.addEventListener("click", () => {
+    sairDaEdicao();
+    modal.showModal();
+});
+
+botaoCancelar.addEventListener("click", () => modal.close());
+
+modal.addEventListener("close", sairDaEdicao);
+
 formAula.addEventListener("submit", async (evento) => {
     evento.preventDefault();
-    mensagem.textContent = "";
+    mensagemModal.textContent = "";
     botaoSalvar.disabled = true;
 
     try {
@@ -208,15 +215,13 @@ formAula.addEventListener("submit", async (evento) => {
 
         if (aulaEmEdicao) {
             await editarAula(aulaEmEdicao.id, dados);
-            sairDaEdicao();
         } else {
             await cadastrarAula(dados);
-            formAula.reset();
         }
-        campoData.focus();
+        modal.close();
         await carregarDados();
     } catch (erro) {
-        tratarErro(erro, "Não foi possível salvar a aula.");
+        tratarErro(erro, "Não foi possível salvar a aula.", mensagemModal);
     } finally {
         botaoSalvar.disabled = false;
     }
@@ -237,7 +242,5 @@ formVinculo.addEventListener("submit", async (evento) => {
         botaoVincular.disabled = false;
     }
 });
-
-botaoCancelar.addEventListener("click", sairDaEdicao);
 
 iniciar();

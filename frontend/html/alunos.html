@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="../css/alunos.css">
 </head>
 <body class="pagina-alunos">
-    <header>
+  <header>
     <h1>Alunos</h1>
     <nav aria-label="Principal">
       <a href="./alunos.html" aria-current="page">Alunos</a>
@@ -21,19 +21,20 @@
   <main>
     <p id="mensagem" role="alert"></p>
 
-    <section class="cadastro">
-      <h2 id="titulo-formulario">Novo aluno</h2>
-      <form id="form-aluno">
-        <label for="nome">Nome</label>
-        <input id="nome" name="nome" type="text" autocomplete="off" required>
+    <div class="barra-acoes">
+      <button type="button" id="botao-novo">Novo aluno</button>
 
-        <label for="contato">Contato</label>
-        <input id="contato" name="contato" type="text" autocomplete="off">
+      <div class="filtros">
+        <label for="busca" class="so-leitor">Buscar por nome</label>
+        <input id="busca" type="search" placeholder="Buscar por nome" autocomplete="off">
 
-        <button type="submit">Cadastrar</button>
-        <button type="button" id="botao-cancelar" class="botao-secundario" hidden>Cancelar edição</button>
-      </form>
-    </section>
+        <label for="ordem" class="so-leitor">Ordenar</label>
+        <select id="ordem">
+          <option value="az">Nome (A-Z)</option>
+          <option value="za">Nome (Z-A)</option>
+        </select>
+      </div>
+    </div>
 
     <div class="tabela-rolagem">
       <table>
@@ -52,6 +53,24 @@
 
     <p id="vazio" hidden>Nenhum aluno cadastrado.</p>
   </main>
+
+  <dialog id="modal-aluno" aria-labelledby="titulo-formulario">
+    <h2 id="titulo-formulario">Novo aluno</h2>
+    <form id="form-aluno">
+      <p id="mensagem-modal" role="alert"></p>
+
+      <label for="nome">Nome</label>
+      <input id="nome" name="nome" type="text" autocomplete="off" required>
+
+      <label for="contato">Contato</label>
+      <input id="contato" name="contato" type="text" autocomplete="off">
+
+      <div class="modal-botoes">
+        <button type="button" id="botao-cancelar" class="botao-secundario">Cancelar</button>
+        <button type="submit" id="botao-salvar">Cadastrar</button>
+      </div>
+    </form>
+  </dialog>
 
   <script type="module" src="../js/alunos.js"></script>
 </body>

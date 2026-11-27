@@ -21,27 +21,9 @@
   <main>
     <p id="mensagem" role="alert"></p>
 
-    <section class="cadastro">
-      <h2 id="titulo-formulario">Nova aula</h2>
-      <form id="form-aula">
-        <label for="data">Data</label>
-        <input id="data" name="data" type="date" required>
-
-        <label for="assunto">Assunto</label>
-        <input id="assunto" name="assunto" type="text" autocomplete="off" required>
-
-        <label for="status">Status</label>
-        <select id="status" name="status">
-          <option value="agendada">Agendada</option>
-          <option value="realizada">Realizada</option>
-          <option value="cancelada">Cancelada</option>
-          <option value="remarcada">Remarcada</option>
-        </select>
-
-        <button type="submit">Cadastrar</button>
-        <button type="button" id="botao-cancelar" class="botao-secundario" hidden>Cancelar edição</button>
-      </form>
-    </section>
+    <div class="barra-acoes">
+      <button type="button" id="botao-nova">Nova aula</button>
+    </div>
 
     <section class="cadastro">
       <h2>Vincular aluno a uma aula</h2>
@@ -74,6 +56,32 @@
 
     <p id="vazio" hidden>Nenhuma aula cadastrada.</p>
   </main>
+
+  <dialog id="modal-aula" aria-labelledby="titulo-formulario">
+    <h2 id="titulo-formulario">Nova aula</h2>
+    <form id="form-aula">
+      <p id="mensagem-modal" role="alert"></p>
+
+      <label for="data">Data</label>
+      <input id="data" name="data" type="date" required>
+
+      <label for="assunto">Assunto</label>
+      <input id="assunto" name="assunto" type="text" autocomplete="off" required>
+
+      <label for="status">Status</label>
+      <select id="status" name="status">
+        <option value="agendada">Agendada</option>
+        <option value="realizada">Realizada</option>
+        <option value="cancelada">Cancelada</option>
+        <option value="remarcada">Remarcada</option>
+      </select>
+
+      <div class="modal-botoes">
+        <button type="button" id="botao-cancelar" class="botao-secundario">Cancelar</button>
+        <button type="submit" id="botao-salvar">Cadastrar</button>
+      </div>
+    </form>
+  </dialog>
 
   <script type="module" src="../js/aulas.js"></script>
 </body>
