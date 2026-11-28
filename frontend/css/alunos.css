@@ -36,6 +36,25 @@
     margin-top: 0;
 }
 
+.filtros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.filtros input[type="search"] {
+    width: 15rem;
+}
+
+.filtros select {
+    padding: 0.65rem 0.75rem;
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+    background: var(--fundo);
+    color: inherit;
+    font: inherit;
+}
+
 .tabela-rolagem {
     overflow-x: auto;
     background: var(--superficie);
@@ -112,11 +131,17 @@
 
 dialog {
     width: min(28rem, calc(100% - 2rem));
+    max-height: calc(100% - 2rem);
+    overflow-y: auto;
     padding: 1.5rem;
     background: var(--superficie);
     color: var(--texto);
     border: 1px solid var(--borda);
     border-radius: var(--raio);
+}
+
+dialog.largo {
+    width: min(36rem, calc(100% - 2rem));
 }
 
 dialog::backdrop {
@@ -128,13 +153,34 @@ dialog h2 {
     font-size: 1.1rem;
 }
 
+dialog h3 {
+    margin: 1.5rem 0 0.5rem;
+    font-size: 1rem;
+}
+
+dialog select {
+    width: 100%;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+    background: var(--fundo);
+    color: inherit;
+    font: inherit;
+}
+
 .modal-botoes {
     display: flex;
     justify-content: flex-end;
     gap: 0.5rem;
+    margin-top: 1rem;
 }
 
-#mensagem-modal {
+.modal-botoes button {
+    margin-top: 0;
+}
+
+#mensagem-modal,
+#mensagem-pagamentos {
     margin: 0 0 0.5rem;
     padding: 0.6rem 0.8rem;
     border: 1px solid var(--erro);
@@ -144,8 +190,38 @@ dialog h2 {
     font-size: 0.9rem;
 }
 
-#mensagem-modal:empty {
+#mensagem-modal:empty,
+#mensagem-pagamentos:empty {
     display: none;
+}
+
+.lista-pagamentos {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.lista-pagamentos li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+}
+
+.lista-pagamentos .valor {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.lista-pagamentos .data {
+    color: var(--texto-suave);
+    font-size: 0.9rem;
 }
 
 .so-leitor {
@@ -157,12 +233,22 @@ dialog h2 {
     white-space: nowrap;
 }
 
-#vazio {
+#vazio,
+#vazio-pagamentos {
     margin-top: 1rem;
     color: var(--texto-suave);
 }
 
 @media (max-width: 40rem) {
+    .filtros {
+        width: 100%;
+    }
+
+    .filtros input[type="search"] {
+        flex: 1 1 10rem;
+        width: auto;
+    }
+
     .tabela-rolagem {
         overflow: visible;
         background: transparent;
@@ -223,35 +309,5 @@ dialog h2 {
 
     .pagina-alunos td:not([data-rotulo])::before {
         display: none;
-    }
-}
-
-.filtros {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-}
-
-.filtros input[type="search"] {
-    width: 15rem;
-}
-
-.filtros select {
-    padding: 0.65rem 0.75rem;
-    border: 1px solid var(--borda);
-    border-radius: var(--raio);
-    background: var(--fundo);
-    color: inherit;
-    font: inherit;
-}
-
-@media (max-width: 40rem) {
-    .filtros {
-        width: 100%;
-    }
-
-    .filtros input[type="search"] {
-        flex: 1 1 10rem;
-        width: auto;
     }
 }
