@@ -24,27 +24,12 @@
       <button type="button" id="botao-nova">Nova aula</button>
     </div>
 
-    <section class="cadastro">
-      <h2>Vincular aluno a uma aula</h2>
-      <form id="form-vinculo">
-        <label for="vinculo-aula">Aula</label>
-        <select id="vinculo-aula" required></select>
-
-        <label for="vinculo-aluno">Aluno</label>
-        <select id="vinculo-aluno" required></select>
-
-        <button type="submit">Vincular</button>
-      </form>
-      <p id="aviso-vinculo" role="status"></p>
-    </section>
-
     <div class="tabela-rolagem">
       <table>
         <caption class="so-leitor">Lista de aulas</caption>
         <thead>
           <tr>
             <th scope="col">Data</th>
-            <th scope="col">Assunto</th>
             <th scope="col">Status</th>
             <th scope="col">Ações</th>
           </tr>
@@ -65,7 +50,7 @@
       <input id="data" name="data" type="date" required>
 
       <label for="assunto">Assunto</label>
-      <input id="assunto" name="assunto" type="text" autocomplete="off" required>
+      <textarea id="assunto" name="assunto" rows="4" required></textarea>
 
       <label for="status">Status</label>
       <select id="status" name="status">

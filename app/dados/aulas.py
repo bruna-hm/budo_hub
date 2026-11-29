@@ -38,7 +38,7 @@ def excluir_aula(aula_id, usuario_id):
         con.commit()
     finally:
         con.close()
-        
+
 def adicionar_alunos(aula_id, aluno_id):
     con = connect_db()
     try:
@@ -49,7 +49,7 @@ def adicionar_alunos(aula_id, aluno_id):
         raise ValueError("Aluno já vinculado a esta aula")
     finally:
         con.close()
-    
+
 def editar_status(aula_id, status, usuario_id):
     con = connect_db()
     try:
@@ -74,5 +74,48 @@ def editar_assunto(aula_id, assunto, usuario_id):
         cursor = con.cursor()
         cursor.execute("UPDATE aulas SET assunto = ? WHERE id = ? AND usuario_id = ?", (assunto, aula_id, usuario_id,))
         con.commit()
+    finally:
+        con.close()
+
+def listar_alunos_da_aula(aula_id, usuario_id):
+    con = connect_db()
+    try:
+        cursor = con.cursor()
+        cursor.execute(
+            """
+            SELECT alunos.id, alunos.nome
+            FROM aula_aluno
+            JOIN alunos ON alunos.id = aula_aluno.aluno_id
+            JOIN aulas ON aulas.id = aula_aluno.aula_id
+            WHERE aula_aluno.aula_id = ?
+              AND aulas.usuario_id = ?
+              AND alunos.usuario_id = ?
+            ORDER BY alunos.nome
+            """,
+            (aula_id, usuario_id, usuario_id,),
+        )
+        return cursor.fetchall()
+    finally:
+        con.close()
+
+def definir_alunos_da_aula(aula_id, usuario_id, aluno_ids):
+    ids = set(aluno_ids)
+    con = connect_db()
+    try:
+        with con:
+            if ids:
+                marcadores = ",".join("?" * len(ids))
+                cursor = con.execute(
+                    f"SELECT COUNT(*) FROM alunos WHERE usuario_id = ? AND id IN ({marcadores})",
+                    (usuario_id, *ids),
+                )
+                if cursor.fetchone()[0] != len(ids):
+                    raise ValueError("Aluno não encontrado")
+
+            con.execute("DELETE FROM aula_aluno WHERE aula_id = ?", (aula_id,))
+            con.executemany(
+                "INSERT INTO aula_aluno (aula_id, aluno_id) VALUES (?, ?)",
+                [(aula_id, aluno_id) for aluno_id in ids],
+            )
     finally:
         con.close()

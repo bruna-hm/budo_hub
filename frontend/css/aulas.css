@@ -36,43 +36,6 @@
     margin-top: 0;
 }
 
-.cadastro {
-    margin-bottom: 1.5rem;
-    padding: 1.25rem 1.5rem;
-    background: var(--superficie);
-    border: 1px solid var(--borda);
-    border-radius: var(--raio);
-}
-
-.cadastro h2 {
-    margin: 0 0 0.5rem;
-    font-size: 1.1rem;
-}
-
-.cadastro form {
-    max-width: 28rem;
-}
-
-select {
-    width: 100%;
-    padding: 0.65rem 0.75rem;
-    border: 1px solid var(--borda);
-    border-radius: var(--raio);
-    background: var(--fundo);
-    color: inherit;
-    font: inherit;
-}
-
-#aviso-vinculo {
-    margin: 0.75rem 0 0;
-    color: var(--destaque);
-    font-size: 0.9rem;
-}
-
-#aviso-vinculo:empty {
-    display: none;
-}
-
 .tabela-rolagem {
     overflow-x: auto;
     background: var(--superficie);
@@ -105,6 +68,21 @@ select {
     margin-top: 0;
     padding: 0.35rem 0.75rem;
     font-size: 0.85rem;
+}
+
+.link-aula {
+    color: var(--destaque);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.link-aula:hover {
+    text-decoration: underline;
+}
+
+.link-aula:focus-visible {
+    outline: 3px solid var(--destaque);
+    outline-offset: 2px;
 }
 
 .situacao {
@@ -149,6 +127,8 @@ select {
 
 dialog {
     width: min(28rem, calc(100% - 2rem));
+    max-height: calc(100% - 2rem);
+    overflow-y: auto;
     padding: 1.5rem;
     background: var(--superficie);
     color: var(--texto);
@@ -165,10 +145,30 @@ dialog h2 {
     font-size: 1.1rem;
 }
 
+dialog select,
+dialog textarea {
+    width: 100%;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid var(--borda-campo, var(--borda));
+    border-radius: var(--raio);
+    background: var(--fundo);
+    color: inherit;
+    font: inherit;
+}
+
+dialog textarea {
+    resize: vertical;
+}
+
 .modal-botoes {
     display: flex;
     justify-content: flex-end;
     gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+.modal-botoes button {
+    margin-top: 0;
 }
 
 #mensagem-modal {
@@ -197,4 +197,68 @@ dialog h2 {
 #vazio {
     margin-top: 1rem;
     color: var(--texto-suave);
+}
+
+@media (max-width: 40rem) {
+    .tabela-rolagem {
+        overflow: visible;
+        background: transparent;
+        border: 0;
+    }
+
+    .pagina-aulas table,
+    .pagina-aulas tbody,
+    .pagina-aulas tr,
+    .pagina-aulas td {
+        display: block;
+        width: 100%;
+    }
+
+    .pagina-aulas thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .pagina-aulas tr {
+        margin-bottom: 0.75rem;
+        background: var(--superficie);
+        border: 1px solid var(--borda);
+        border-radius: var(--raio);
+        overflow: hidden;
+    }
+
+    .pagina-aulas td {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.6rem 1rem;
+        text-align: right;
+    }
+
+    .pagina-aulas td::before {
+        content: attr(data-rotulo);
+        font-size: 0.85rem;
+        color: var(--texto-suave);
+        text-align: left;
+    }
+
+    .pagina-aulas tbody tr:last-child td {
+        border-bottom: 1px solid var(--borda);
+    }
+
+    .pagina-aulas tbody tr td:last-child {
+        border-bottom: 0;
+    }
+
+    .pagina-aulas td:not([data-rotulo]) {
+        justify-content: flex-start;
+    }
+
+    .pagina-aulas td:not([data-rotulo])::before {
+        display: none;
+    }
 }

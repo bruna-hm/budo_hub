@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aula</title>
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/aula.css">
+</head>
+<body class="pagina-aula">
+  <header>
+    <h1>Aulas</h1>
+    <nav aria-label="Principal">
+      <a href="./alunos.html">Alunos</a>
+      <a href="./aulas.html" aria-current="page">Aulas</a>
+    </nav>
+    <button type="button" id="botao-sair">Sair</button>
+  </header>
+
+  <main>
+    <a class="voltar" href="./aulas.html">&larr; Voltar para as aulas</a>
+    <p id="mensagem" role="alert"></p>
+    <h2 id="titulo-aula" class="titulo-aula">Aula</h2>
+
+    <div class="conteudo">
+      <section class="principal">
+        <form id="form-aula">
+          <label for="data">Data</label>
+          <input id="data" name="data" type="date" required>
+
+          <label for="status">Status</label>
+          <select id="status" name="status">
+            <option value="agendada">Agendada</option>
+            <option value="realizada">Realizada</option>
+            <option value="cancelada">Cancelada</option>
+            <option value="remarcada">Remarcada</option>
+          </select>
+
+          <label for="assunto">Assunto</label>
+          <textarea id="assunto" name="assunto" rows="12"></textarea>
+
+          <button type="submit" id="botao-salvar">Salvar</button>
+          <p id="aviso-salvo" role="status"></p>
+        </form>
+      </section>
+
+      <aside class="lateral" aria-labelledby="titulo-alunos">
+        <h3 id="titulo-alunos">Alunos presentes</h3>
+        <button type="button" id="botao-vincular">Vincular alunos</button>
+        <ul id="lista-alunos" class="lista-alunos"></ul>
+        <p id="vazio-alunos" hidden>Nenhum aluno vinculado.</p>
+      </aside>
+    </div>
+  </main>
+
+  <dialog id="modal-vinculo" aria-labelledby="titulo-vinculo">
+    <h2 id="titulo-vinculo">Vincular alunos</h2>
+    <form id="form-vinculo">
+      <p id="mensagem-vinculo" role="alert"></p>
+
+      <fieldset id="checklist" class="checklist">
+        <legend class="so-leitor">Alunos que compareceram</legend>
+      </fieldset>
+      <p id="vazio-checklist" hidden>Nenhum aluno ativo cadastrado.</p>
+
+      <div class="modal-botoes">
+        <button type="button" id="botao-cancelar-vinculo" class="botao-secundario">Cancelar</button>
+        <button type="submit" id="botao-salvar-vinculo">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="../js/aula.js"></script>
+</body>
+</html>

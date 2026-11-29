@@ -32,6 +32,18 @@ class AulaUpdate(BaseModel):
     assunto: str | None = None
     status: Literal["agendada", "remarcada", "cancelada", "realizada"] | None = None
 
+class AlunoResumo(BaseModel):
+    id: int
+    nome: str
+
+
+class AulaDetalhe(Aula):
+    alunos: list[AlunoResumo]
+
+
+class AlunosDaAula(BaseModel):
+    aluno_ids: list[int]
+
 class Pagamento(BaseModel):
     id : int
     aluno_id : int

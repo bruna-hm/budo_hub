@@ -3,9 +3,7 @@ import {
     cadastrarAula,
     editarAula,
     excluirAula,
-    vincularAluno,
 } from "../api/aulas.js";
-import { listarAlunos } from "../api/alunos.js";
 import { lerToken, apagarToken } from "../api/token.js";
 
 const ROTULOS_STATUS = {
@@ -31,12 +29,6 @@ const campoStatus = document.querySelector("#status");
 const botaoSalvar = document.querySelector("#botao-salvar");
 const botaoCancelar = document.querySelector("#botao-cancelar");
 
-const formVinculo = document.querySelector("#form-vinculo");
-const selectVinculoAula = document.querySelector("#vinculo-aula");
-const selectVinculoAluno = document.querySelector("#vinculo-aluno");
-const avisoVinculo = document.querySelector("#aviso-vinculo");
-const botaoVincular = formVinculo.querySelector("button");
-
 let aulaEmEdicao = null;
 
 function irParaLogin() {
@@ -61,19 +53,22 @@ function formatarData(iso) {
     return `${dia}/${mes}/${ano}`;
 }
 
-function criarCelula(texto) {
-    const celula = document.createElement("td");
-    celula.textContent = texto;
-    return celula;
-}
-
 function montarLinha(aula) {
     const linha = document.createElement("tr");
+
+    const link = document.createElement("a");
+    link.className = "link-aula";
+    link.href = `./aula.html?id=${encodeURIComponent(aula.id)}`;
+    link.textContent = formatarData(aula.data);
+    const celulaData = document.createElement("td");
+    celulaData.dataset.rotulo = "Data";
+    celulaData.append(link);
 
     const selo = document.createElement("span");
     selo.className = aula.status === "realizada" ? "situacao ativo" : "situacao";
     selo.textContent = ROTULOS_STATUS[aula.status] ?? aula.status;
     const celulaStatus = document.createElement("td");
+    celulaStatus.dataset.rotulo = "Status";
     celulaStatus.append(selo);
 
     const botaoEditar = document.createElement("button");
@@ -97,12 +92,7 @@ function montarLinha(aula) {
     const celulaAcoes = document.createElement("td");
     celulaAcoes.append(grupoAcoes);
 
-    linha.append(
-        criarCelula(formatarData(aula.data)),
-        criarCelula(aula.assunto ?? ""),
-        celulaStatus,
-        celulaAcoes,
-    );
+    linha.append(celulaData, celulaStatus, celulaAcoes);
     return linha;
 }
 
@@ -111,16 +101,6 @@ function mostrarAulas(aulas) {
     vazio.hidden = aulas.length > 0;
     for (const aula of aulas) {
         lista.append(montarLinha(aula));
-    }
-}
-
-function preencherOpcoes(select, itens, rotulo) {
-    select.replaceChildren();
-    for (const item of itens) {
-        const opcao = document.createElement("option");
-        opcao.value = item.id;
-        opcao.textContent = rotulo(item);
-        select.append(opcao);
     }
 }
 
@@ -145,7 +125,7 @@ function sairDaEdicao() {
 
 async function confirmarExclusao(aula) {
     const confirmado = window.confirm(
-        `Excluir a aula "${aula.assunto}" de ${formatarData(aula.data)}?`
+        `Excluir a aula de ${formatarData(aula.data)}?`
     );
     if (!confirmado) {
         return;
@@ -154,26 +134,16 @@ async function confirmarExclusao(aula) {
     mensagem.textContent = "";
     try {
         await excluirAula(aula.id);
-        await carregarDados();
+        await carregarAulas();
     } catch (erro) {
         tratarErro(erro, "Não foi possível excluir a aula.");
     }
 }
 
-async function carregarDados() {
+async function carregarAulas() {
     try {
-        const [aulas, alunos] = await Promise.all([listarAulas(), listarAlunos()]);
+        const aulas = await listarAulas();
         mostrarAulas(aulas);
-        preencherOpcoes(
-            selectVinculoAula,
-            aulas,
-            (aula) => `${formatarData(aula.data)} - ${aula.assunto}`,
-        );
-        preencherOpcoes(
-            selectVinculoAluno,
-            alunos.filter((aluno) => aluno.ativo),
-            (aluno) => aluno.nome,
-        );
     } catch (erro) {
         tratarErro(erro, "Não foi possível carregar as aulas.");
     }
@@ -184,7 +154,7 @@ async function iniciar() {
         irParaLogin();
         return;
     }
-    await carregarDados();
+    await carregarAulas();
 }
 
 botaoSair.addEventListener("click", () => {
@@ -219,27 +189,11 @@ formAula.addEventListener("submit", async (evento) => {
             await cadastrarAula(dados);
         }
         modal.close();
-        await carregarDados();
+        await carregarAulas();
     } catch (erro) {
         tratarErro(erro, "Não foi possível salvar a aula.", mensagemModal);
     } finally {
         botaoSalvar.disabled = false;
-    }
-});
-
-formVinculo.addEventListener("submit", async (evento) => {
-    evento.preventDefault();
-    mensagem.textContent = "";
-    avisoVinculo.textContent = "";
-    botaoVincular.disabled = true;
-
-    try {
-        await vincularAluno(selectVinculoAula.value, selectVinculoAluno.value);
-        avisoVinculo.textContent = "Aluno vinculado à aula.";
-    } catch (erro) {
-        tratarErro(erro, "Não foi possível vincular o aluno.");
-    } finally {
-        botaoVincular.disabled = false;
     }
 });
 

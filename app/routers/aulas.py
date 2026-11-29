@@ -1,23 +1,31 @@
 from fastapi import APIRouter, HTTPException, Depends
 from app.dados import aulas as aulas_dados
-from app.dados import alunos as alunos_dados 
-from app.schemas import AulaCreate, Aula, AulaUpdate
+from app.dados import alunos as alunos_dados
+from app.schemas import AulaCreate, Aula, AulaUpdate, AulaDetalhe, AlunoResumo, AlunosDaAula
 from app.dependencias import usuario_atual
 
 router = APIRouter(prefix="/aulas", tags=["aulas"])
 
 def tupla_aula(aula):  return Aula(id=aula[0], data=aula[1], assunto=aula[2], status=aula[3])
 
+def montar_detalhe(aula, usuario_id):
+    alunos = aulas_dados.listar_alunos_da_aula(aula.id, usuario_id)
+    return AulaDetalhe(
+        **aula.model_dump(),
+        alunos=[AlunoResumo(id=linha[0], nome=linha[1]) for linha in alunos],
+    )
+
 @router.get("/", response_model=list[Aula])
 def listar_aulas(usuario = Depends(usuario_atual)):
     return [tupla_aula(aula) for aula in aulas_dados.listar_aulas(usuario[0])]
 
-@router.get("/{aula_id}", response_model=Aula)
+@router.get("/{aula_id}", response_model=AulaDetalhe)
 def obter_aula(aula_id: int, usuario = Depends(usuario_atual)):
-    aula = aulas_dados.buscar_aula(aula_id, usuario[0])
+    usuario_id = usuario[0]
+    aula = aulas_dados.buscar_aula(aula_id, usuario_id)
     if not aula:
         raise HTTPException(status_code=404, detail="Aula não encontrada")
-    return tupla_aula(aula)
+    return montar_detalhe(tupla_aula(aula), usuario_id)
 
 @router.post("/", response_model=Aula, status_code=201)
 def cadastrar_aula(aula: AulaCreate, usuario = Depends(usuario_atual)):
@@ -51,6 +59,18 @@ def excluir_aula(aula_id: int, usuario = Depends(usuario_atual)):
         raise HTTPException(status_code=404, detail="Aula não encontrada")
     aulas_dados.excluir_aula(aula_id, usuario[0])
     return None
+
+@router.put("/{aula_id}/alunos", response_model=AulaDetalhe)
+def definir_alunos(aula_id: int, corpo: AlunosDaAula, usuario = Depends(usuario_atual)):
+    usuario_id = usuario[0]
+    aula = aulas_dados.buscar_aula(aula_id, usuario_id)
+    if aula is None:
+        raise HTTPException(status_code=404, detail="Aula não encontrada")
+    try:
+        aulas_dados.definir_alunos_da_aula(aula_id, usuario_id, corpo.aluno_ids)
+    except ValueError:
+        raise HTTPException(status_code=404, detail="Aluno não encontrado")
+    return montar_detalhe(tupla_aula(aula), usuario_id)
 
 @router.post("/{aula_id}/alunos/{aluno_id}", status_code=201)
 def vincular_aluno_aula(aula_id: int, aluno_id : int, usuario = Depends(usuario_atual)):
