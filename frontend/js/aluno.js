@@ -1,0 +1,276 @@
+import { buscarAluno, editarAluno } from "../api/alunos.js";
+import {
+    listarPagamentos,
+    cadastrarPagamento,
+    excluirPagamento,
+} from "../api/pagamentos.js";
+import { lerToken, apagarToken } from "../api/token.js";
+
+const LIMITE_PAGAMENTOS = 5;
+
+const alunoId = Number(new URLSearchParams(window.location.search).get("id"));
+
+const botaoSair = document.querySelector("#botao-sair");
+const mensagem = document.querySelector("#mensagem");
+const tituloAluno = document.querySelector("#titulo-aluno");
+const seloAluno = document.querySelector("#selo-aluno");
+
+const formAluno = document.querySelector("#form-aluno");
+const campoNome = document.querySelector("#nome");
+const campoContato = document.querySelector("#contato");
+const campoObservacao = document.querySelector("#observacao");
+const botaoSalvar = document.querySelector("#botao-salvar");
+const avisoSalvo = document.querySelector("#aviso-salvo");
+
+const botaoNovoPagamento = document.querySelector("#botao-novo-pagamento");
+const campoFiltroMes = document.querySelector("#filtro-mes");
+const botaoLimparFiltro = document.querySelector("#botao-limpar-filtro");
+const resumoPagamentos = document.querySelector("#resumo-pagamentos");
+const listaPagamentos = document.querySelector("#lista-pagamentos");
+const vazioPagamentos = document.querySelector("#vazio-pagamentos");
+
+const modalPagamento = document.querySelector("#modal-pagamento");
+const formPagamento = document.querySelector("#form-pagamento");
+const mensagemPagamento = document.querySelector("#mensagem-pagamento");
+const campoMes = document.querySelector("#mes");
+const campoValor = document.querySelector("#valor");
+const campoDataPagamento = document.querySelector("#data-pagamento");
+const campoStatusPagamento = document.querySelector("#status-pagamento");
+const botaoSalvarPagamento = document.querySelector("#botao-salvar-pagamento");
+const botaoCancelarPagamento = document.querySelector("#botao-cancelar-pagamento");
+
+let pagamentos = [];
+
+function irParaLogin() {
+    window.location.replace("./login.html");
+}
+
+function tratarErro(erro, textoPadrao, alvo = mensagem) {
+    if (erro.status === 401) {
+        apagarToken();
+        irParaLogin();
+        return;
+    }
+    alvo.textContent =
+        typeof erro.detail === "string" ? erro.detail : textoPadrao;
+}
+
+function formatarData(iso) {
+    if (!iso) {
+        return "";
+    }
+    const [ano, mes, dia] = iso.split("-");
+    return `${dia}/${mes}/${ano}`;
+}
+
+function formatarMes(referencia) {
+    if (!referencia) {
+        return "";
+    }
+    const [ano, mes] = referencia.split("-");
+    return `${mes}/${ano}`;
+}
+
+function formatarValor(centavos) {
+    const reais = Math.floor(centavos / 100);
+    const resto = String(centavos % 100).padStart(2, "0");
+    return `R$ ${reais.toLocaleString("pt-BR")},${resto}`;
+}
+
+function converterParaCentavos(texto) {
+    const limpo = texto.trim().replace(",", ".");
+    if (!/^\d+(\.\d{1,2})?$/.test(limpo)) {
+        return null;
+    }
+    const [reais, centavos = ""] = limpo.split(".");
+    return Number(reais) * 100 + Number(centavos.padEnd(2, "0"));
+}
+
+function preencherAluno(aluno) {
+    tituloAluno.textContent = aluno.nome;
+    document.title = `Aluno: ${aluno.nome}`;
+    seloAluno.hidden = false;
+    seloAluno.className = aluno.ativo ? "situacao ativo" : "situacao";
+    seloAluno.textContent = aluno.ativo ? "Ativo" : "Inativo";
+    campoNome.value = aluno.nome;
+    campoContato.value = aluno.contato ?? "";
+    campoObservacao.value = aluno.observacao ?? "";
+}
+
+function montarItem(pagamento) {
+    const item = document.createElement("li");
+
+    const mes = document.createElement("span");
+    mes.textContent = formatarMes(pagamento.mes_referencia);
+
+    const valor = document.createElement("span");
+    valor.className = "valor";
+    valor.textContent = formatarValor(pagamento.valor);
+
+    const selo = document.createElement("span");
+    selo.className = pagamento.status === "pago" ? "situacao ativo" : "situacao";
+    selo.textContent = pagamento.status === "pago" ? "Pago" : "Pendente";
+
+    const data = document.createElement("span");
+    data.className = "data";
+    data.textContent = pagamento.data_pagamento
+        ? `Pago em ${formatarData(pagamento.data_pagamento)}`
+        : "Sem data de pagamento";
+
+    const botaoExcluir = document.createElement("button");
+    botaoExcluir.type = "button";
+    botaoExcluir.className = "botao-excluir";
+    botaoExcluir.textContent = "Excluir";
+    botaoExcluir.setAttribute(
+        "aria-label",
+        `Excluir o pagamento de ${formatarMes(pagamento.mes_referencia)}`
+    );
+    botaoExcluir.addEventListener("click", () => confirmarExclusao(pagamento));
+
+    item.append(mes, valor, selo, data, botaoExcluir);
+    return item;
+}
+
+function mostrarPagamentos() {
+    const filtro = campoFiltroMes.value;
+
+    const ordenados = [...pagamentos].sort((a, b) =>
+        b.mes_referencia.localeCompare(a.mes_referencia)
+    );
+    const exibidos = filtro
+        ? ordenados.filter((pagamento) => pagamento.mes_referencia === filtro)
+        : ordenados.slice(0, LIMITE_PAGAMENTOS);
+
+    listaPagamentos.replaceChildren();
+    for (const pagamento of exibidos) {
+        listaPagamentos.append(montarItem(pagamento));
+    }
+
+    vazioPagamentos.hidden = exibidos.length > 0;
+    vazioPagamentos.textContent = filtro
+        ? "Nenhum pagamento neste mês."
+        : "Nenhum pagamento cadastrado.";
+
+    resumoPagamentos.textContent =
+        !filtro && ordenados.length > LIMITE_PAGAMENTOS
+            ? `Mostrando os ${LIMITE_PAGAMENTOS} mais recentes de ${ordenados.length}. Use o filtro para ver outro mês.`
+            : "";
+}
+
+async function confirmarExclusao(pagamento) {
+    const confirmado = window.confirm(
+        `Excluir o pagamento de ${formatarMes(pagamento.mes_referencia)} (${formatarValor(pagamento.valor)})?`
+    );
+    if (!confirmado) {
+        return;
+    }
+
+    mensagem.textContent = "";
+    try {
+        await excluirPagamento(pagamento.id);
+        await carregarPagamentos();
+    } catch (erro) {
+        tratarErro(erro, "Não foi possível excluir o pagamento.");
+    }
+}
+
+async function carregarAluno() {
+    try {
+        const aluno = await buscarAluno(alunoId);
+        preencherAluno(aluno);
+    } catch (erro) {
+        tratarErro(erro, "Não foi possível carregar o aluno.");
+    }
+}
+
+async function carregarPagamentos() {
+    try {
+        pagamentos = await listarPagamentos(alunoId);
+        mostrarPagamentos();
+    } catch (erro) {
+        tratarErro(erro, "Não foi possível carregar os pagamentos.");
+    }
+}
+
+async function iniciar() {
+    if (!lerToken()) {
+        irParaLogin();
+        return;
+    }
+    if (!Number.isInteger(alunoId) || alunoId <= 0) {
+        window.location.replace("./alunos.html");
+        return;
+    }
+    await Promise.all([carregarAluno(), carregarPagamentos()]);
+}
+
+botaoSair.addEventListener("click", () => {
+    apagarToken();
+    irParaLogin();
+});
+
+formAluno.addEventListener("submit", async (evento) => {
+    evento.preventDefault();
+    mensagem.textContent = "";
+    avisoSalvo.textContent = "";
+    botaoSalvar.disabled = true;
+
+    try {
+        await editarAluno(alunoId, {
+            nome: campoNome.value.trim(),
+            contato: campoContato.value.trim() || null,
+            observacao: campoObservacao.value.trim() || null,
+        });
+        await carregarAluno();
+        avisoSalvo.textContent = "Aluno salvo.";
+    } catch (erro) {
+        tratarErro(erro, "Não foi possível salvar o aluno.");
+    } finally {
+        botaoSalvar.disabled = false;
+    }
+});
+
+campoFiltroMes.addEventListener("input", mostrarPagamentos);
+
+botaoLimparFiltro.addEventListener("click", () => {
+    campoFiltroMes.value = "";
+    mostrarPagamentos();
+});
+
+botaoNovoPagamento.addEventListener("click", () => {
+    formPagamento.reset();
+    mensagemPagamento.textContent = "";
+    modalPagamento.showModal();
+});
+
+botaoCancelarPagamento.addEventListener("click", () => modalPagamento.close());
+
+formPagamento.addEventListener("submit", async (evento) => {
+    evento.preventDefault();
+    mensagemPagamento.textContent = "";
+
+    const valor = converterParaCentavos(campoValor.value);
+    if (valor === null) {
+        mensagemPagamento.textContent = "Valor inválido. Use o formato 150,00.";
+        return;
+    }
+
+    botaoSalvarPagamento.disabled = true;
+    try {
+        await cadastrarPagamento({
+            aluno_id: alunoId,
+            mes_referencia: campoMes.value,
+            valor,
+            data_pagamento: campoDataPagamento.value || null,
+            status: campoStatusPagamento.value,
+        });
+        modalPagamento.close();
+        await carregarPagamentos();
+    } catch (erro) {
+        tratarErro(erro, "Não foi possível cadastrar o pagamento.", mensagemPagamento);
+    } finally {
+        botaoSalvarPagamento.disabled = false;
+    }
+});
+
+iniciar();

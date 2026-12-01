@@ -71,38 +71,6 @@
     </form>
   </dialog>
 
-  <dialog id="modal-pagamentos" class="largo" aria-labelledby="titulo-pagamentos">
-    <h2 id="titulo-pagamentos">Pagamentos</h2>
-    <p id="mensagem-pagamentos" role="alert"></p>
-
-    <form id="form-pagamento">
-      <label for="mes">Mês de referência</label>
-      <input id="mes" name="mes" type="month" placeholder="AAAA-MM" pattern="\d{4}-\d{2}" required>
-
-      <label for="valor">Valor (R$)</label>
-      <input id="valor" name="valor" type="text" inputmode="decimal" placeholder="150,00" autocomplete="off" required>
-
-      <label for="data-pagamento">Data do pagamento</label>
-      <input id="data-pagamento" name="data-pagamento" type="date">
-
-      <label for="status-pagamento">Status</label>
-      <select id="status-pagamento" name="status-pagamento">
-        <option value="pago">Pago</option>
-        <option value="pendente">Pendente</option>
-      </select>
-
-      <button type="submit" id="botao-salvar-pagamento">Cadastrar pagamento</button>
-    </form>
-
-    <h3>Histórico</h3>
-    <ul id="lista-pagamentos" class="lista-pagamentos"></ul>
-    <p id="vazio-pagamentos" hidden>Nenhum pagamento para este aluno.</p>
-
-    <div class="modal-botoes">
-      <button type="button" id="botao-fechar-pagamentos" class="botao-secundario">Fechar</button>
-    </div>
-  </dialog>
-
   <script type="module" src="../js/alunos.js"></script>
 </body>
 </html>

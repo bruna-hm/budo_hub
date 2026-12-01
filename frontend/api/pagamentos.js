@@ -11,3 +11,7 @@ export async function cadastrarPagamento(dados) {
         body: JSON.stringify(dados),
     });
 }
+
+export async function excluirPagamento(id) {
+    return await chamarApi(`/pagamentos/${id}`, { method: "DELETE" });
+}

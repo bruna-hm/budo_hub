@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aluno</title>
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/aluno.css">
+</head>
+<body class="pagina-aluno">
+  <header>
+    <h1>Alunos</h1>
+    <nav aria-label="Principal">
+      <a href="./alunos.html" aria-current="page">Alunos</a>
+      <a href="./aulas.html">Aulas</a>
+    </nav>
+    <button type="button" id="botao-sair">Sair</button>
+  </header>
+
+  <main>
+    <a class="voltar" href="./alunos.html">&larr; Voltar para os alunos</a>
+    <p id="mensagem" role="alert"></p>
+
+    <div class="cabecalho-aluno">
+      <h2 id="titulo-aluno" class="titulo-aluno">Aluno</h2>
+      <span id="selo-aluno" class="situacao" hidden></span>
+    </div>
+
+    <div class="conteudo">
+      <section class="principal">
+        <form id="form-aluno">
+          <label for="nome">Nome</label>
+          <input id="nome" name="nome" type="text" autocomplete="off" required>
+
+          <label for="contato">Contato</label>
+          <input id="contato" name="contato" type="text" autocomplete="off">
+
+          <label for="observacao">Observação</label>
+          <textarea id="observacao" name="observacao" rows="10"></textarea>
+
+          <button type="submit" id="botao-salvar">Salvar</button>
+          <p id="aviso-salvo" role="status"></p>
+        </form>
+      </section>
+
+      <aside class="lateral" aria-labelledby="titulo-pagamentos">
+        <h3 id="titulo-pagamentos">Pagamentos</h3>
+        <button type="button" id="botao-novo-pagamento">Cadastrar pagamento</button>
+
+        <label for="filtro-mes">Filtrar por mês</label>
+        <div class="filtro-linha">
+          <input id="filtro-mes" type="month" placeholder="AAAA-MM" pattern="\d{4}-\d{2}">
+          <button type="button" id="botao-limpar-filtro" class="botao-secundario">Limpar</button>
+        </div>
+
+        <p id="resumo-pagamentos" class="resumo"></p>
+        <ul id="lista-pagamentos" class="lista-pagamentos"></ul>
+        <p id="vazio-pagamentos" hidden>Nenhum pagamento cadastrado.</p>
+      </aside>
+    </div>
+  </main>
+
+  <dialog id="modal-pagamento" aria-labelledby="titulo-modal-pagamento">
+    <h2 id="titulo-modal-pagamento">Cadastrar pagamento</h2>
+    <form id="form-pagamento">
+      <p id="mensagem-pagamento" role="alert"></p>
+
+      <label for="mes">Mês de referência</label>
+      <input id="mes" name="mes" type="month" placeholder="AAAA-MM" pattern="\d{4}-\d{2}" required>
+
+      <label for="valor">Valor (R$)</label>
+      <input id="valor" name="valor" type="text" inputmode="decimal" placeholder="150,00" autocomplete="off" required>
+
+      <label for="data-pagamento">Data do pagamento</label>
+      <input id="data-pagamento" name="data-pagamento" type="date">
+
+      <label for="status-pagamento">Status</label>
+      <select id="status-pagamento" name="status-pagamento">
+        <option value="pago">Pago</option>
+        <option value="pendente">Pendente</option>
+      </select>
+
+      <div class="modal-botoes">
+        <button type="button" id="botao-cancelar-pagamento" class="botao-secundario">Cancelar</button>
+        <button type="submit" id="botao-salvar-pagamento">Cadastrar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="../js/aluno.js"></script>
+</body>
+</html>

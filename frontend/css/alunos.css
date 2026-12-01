@@ -311,3 +311,18 @@ dialog select {
         display: none;
     }
 }
+
+.link-aluno {
+    color: var(--destaque);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.link-aluno:hover {
+    text-decoration: underline;
+}
+
+.link-aluno:focus-visible {
+    outline: 3px solid var(--destaque);
+    outline-offset: 2px;
+}
