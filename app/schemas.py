@@ -5,17 +5,19 @@ class Aluno(BaseModel):
     id: int
     nome: str
     contato: str | None = None
+    observacao: str | None = None
     ativo: bool
-    
+
 class AlunoCreate(BaseModel):
     nome: str
     contato: str | None = None
-    
+    observacao: str | None = None
+
 class AlunoUpdate(BaseModel):
     nome: str | None = None
     contato: str | None = None
+    observacao: str | None = None
     ativo: bool | None = None
-    
 class Aula(BaseModel):
     id: int
     data: str
@@ -35,7 +37,6 @@ class AulaUpdate(BaseModel):
 class AlunoResumo(BaseModel):
     id: int
     nome: str
-
 
 class AulaDetalhe(Aula):
     alunos: list[AlunoResumo]

@@ -5,7 +5,7 @@ from app.dependencias import usuario_atual
 
 router = APIRouter(prefix="/alunos", tags=["alunos"])
 
-def tupla_aluno(aluno): return Aluno(id=aluno[0], nome=aluno[1], contato=aluno[2], ativo=aluno[3])
+def tupla_aluno(aluno): return Aluno(id=aluno[0], nome=aluno[1], contato=aluno[2], ativo=aluno[3], observacao=aluno[4])
 
 @router.get("/", response_model=list[Aluno])
 def listar_alunos(usuario = Depends(usuario_atual)):
@@ -20,8 +20,8 @@ def obter_aluno(aluno_id: int, usuario = Depends(usuario_atual)):
 
 @router.post("/", response_model=Aluno, status_code=201)
 def cadastrar_aluno(aluno: AlunoCreate, usuario = Depends(usuario_atual)):
-    aluno_id = alunos_dados.cadastrar_aluno(aluno.nome, aluno.contato, usuario[0])
-    return tupla_aluno((aluno_id, aluno.nome, aluno.contato, True))
+    aluno_id = alunos_dados.cadastrar_aluno(aluno.nome, aluno.contato, aluno.observacao, usuario[0])
+    return tupla_aluno((aluno_id, aluno.nome, aluno.contato, True, aluno.observacao))
 
 @router.patch("/{aluno_id}", response_model=Aluno)
 def editar_aluno(aluno_id: int, dados: AlunoUpdate, usuario = Depends(usuario_atual)):
@@ -36,6 +36,8 @@ def editar_aluno(aluno_id: int, dados: AlunoUpdate, usuario = Depends(usuario_at
         alunos_dados.editar_nome(aluno_id, enviados["nome"], usuario_id)
     if "contato" in enviados:
         alunos_dados.editar_contato(aluno_id, enviados["contato"], usuario_id)
+    if "observacao" in enviados:
+        alunos_dados.editar_observacao(aluno_id, enviados["observacao"], usuario_id)
     if "ativo" in enviados:
         alunos_dados.editar_ativo(aluno_id, enviados["ativo"], usuario_id)
     aluno_editado = alunos_dados.buscar_aluno(aluno_id, usuario_id)
