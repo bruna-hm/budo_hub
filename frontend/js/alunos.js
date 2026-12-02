@@ -91,7 +91,7 @@ function montarLinha(aluno) {
 
     const grupoAcoes = document.createElement("div");
     grupoAcoes.className = "acoes";
-    grupoAcoes.append(botaoEditar, botaoAlternar, botaoExcluir);
+    grupoAcoes.append(botaoAlternar, botaoEditar, botaoExcluir);
 
     const celulaAcoes = document.createElement("td");
     celulaAcoes.append(grupoAcoes);

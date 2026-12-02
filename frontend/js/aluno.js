@@ -6,7 +6,7 @@ import {
 } from "../api/pagamentos.js";
 import { lerToken, apagarToken } from "../api/token.js";
 
-const LIMITE_PAGAMENTOS = 5;
+const LIMITE_PAGAMENTOS = 2;
 
 const alunoId = Number(new URLSearchParams(window.location.search).get("id"));
 
