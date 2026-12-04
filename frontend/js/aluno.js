@@ -1,3 +1,4 @@
+import "./topbar.js";
 import { buscarAluno, editarAluno } from "../api/alunos.js";
 import {
     listarPagamentos,
@@ -5,23 +6,29 @@ import {
     excluirPagamento,
 } from "../api/pagamentos.js";
 import { lerToken, apagarToken } from "../api/token.js";
-import "./topbar.js";
 
-const LIMITE_PAGAMENTOS = 2;
+const LIMITE_PAGAMENTOS = 5;
 
 const alunoId = Number(new URLSearchParams(window.location.search).get("id"));
 
 const botaoSair = document.querySelector("#botao-sair");
 const mensagem = document.querySelector("#mensagem");
-const tituloAluno = document.querySelector("#titulo-aluno");
 const seloAluno = document.querySelector("#selo-aluno");
 
+const fichaNome = document.querySelector("#ficha-nome");
+const fichaContato = document.querySelector("#ficha-contato");
+const fichaObservacao = document.querySelector("#ficha-observacao");
+const botaoEditar = document.querySelector("#botao-editar");
+const avisoSalvo = document.querySelector("#aviso-salvo");
+
+const modalAluno = document.querySelector("#modal-aluno");
 const formAluno = document.querySelector("#form-aluno");
+const mensagemModal = document.querySelector("#mensagem-modal");
 const campoNome = document.querySelector("#nome");
 const campoContato = document.querySelector("#contato");
 const campoObservacao = document.querySelector("#observacao");
 const botaoSalvar = document.querySelector("#botao-salvar");
-const avisoSalvo = document.querySelector("#aviso-salvo");
+const botaoCancelar = document.querySelector("#botao-cancelar");
 
 const botaoNovoPagamento = document.querySelector("#botao-novo-pagamento");
 const campoFiltroMes = document.querySelector("#filtro-mes");
@@ -40,6 +47,7 @@ const campoStatusPagamento = document.querySelector("#status-pagamento");
 const botaoSalvarPagamento = document.querySelector("#botao-salvar-pagamento");
 const botaoCancelarPagamento = document.querySelector("#botao-cancelar-pagamento");
 
+let aluno = null;
 let pagamentos = [];
 
 function irParaLogin() {
@@ -87,15 +95,20 @@ function converterParaCentavos(texto) {
     return Number(reais) * 100 + Number(centavos.padEnd(2, "0"));
 }
 
-function preencherAluno(aluno) {
-    tituloAluno.textContent = aluno.nome;
-    document.title = `Aluno: ${aluno.nome}`;
+function mostrarCampo(elemento, valor) {
+    elemento.textContent = valor || "—";
+    elemento.classList.toggle("vazio", !valor);
+}
+
+function preencherAluno(dados) {
+    aluno = dados;
+    document.title = `Aluno: ${dados.nome}`;
     seloAluno.hidden = false;
-    seloAluno.className = aluno.ativo ? "situacao ativo" : "situacao";
-    seloAluno.textContent = aluno.ativo ? "Ativo" : "Inativo";
-    campoNome.value = aluno.nome;
-    campoContato.value = aluno.contato ?? "";
-    campoObservacao.value = aluno.observacao ?? "";
+    seloAluno.className = dados.ativo ? "situacao ativo" : "situacao";
+    seloAluno.textContent = dados.ativo ? "Ativo" : "Inativo";
+    mostrarCampo(fichaNome, dados.nome);
+    mostrarCampo(fichaContato, dados.contato);
+    mostrarCampo(fichaObservacao, dados.observacao);
 }
 
 function montarItem(pagamento) {
@@ -177,8 +190,7 @@ async function confirmarExclusao(pagamento) {
 
 async function carregarAluno() {
     try {
-        const aluno = await buscarAluno(alunoId);
-        preencherAluno(aluno);
+        preencherAluno(await buscarAluno(alunoId));
     } catch (erro) {
         tratarErro(erro, "Não foi possível carregar o aluno.");
     }
@@ -210,10 +222,23 @@ botaoSair.addEventListener("click", () => {
     irParaLogin();
 });
 
+botaoEditar.addEventListener("click", () => {
+    if (!aluno) {
+        return;
+    }
+    campoNome.value = aluno.nome;
+    campoContato.value = aluno.contato ?? "";
+    campoObservacao.value = aluno.observacao ?? "";
+    mensagemModal.textContent = "";
+    avisoSalvo.textContent = "";
+    modalAluno.showModal();
+});
+
+botaoCancelar.addEventListener("click", () => modalAluno.close());
+
 formAluno.addEventListener("submit", async (evento) => {
     evento.preventDefault();
-    mensagem.textContent = "";
-    avisoSalvo.textContent = "";
+    mensagemModal.textContent = "";
     botaoSalvar.disabled = true;
 
     try {
@@ -222,10 +247,11 @@ formAluno.addEventListener("submit", async (evento) => {
             contato: campoContato.value.trim() || null,
             observacao: campoObservacao.value.trim() || null,
         });
+        modalAluno.close();
         await carregarAluno();
         avisoSalvo.textContent = "Aluno salvo.";
     } catch (erro) {
-        tratarErro(erro, "Não foi possível salvar o aluno.");
+        tratarErro(erro, "Não foi possível salvar o aluno.", mensagemModal);
     } finally {
         botaoSalvar.disabled = false;
     }

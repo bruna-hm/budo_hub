@@ -1,7 +1,14 @@
+import "./topbar.js";
 import { buscarAula, editarAula, definirAlunosDaAula } from "../api/aulas.js";
 import { listarAlunos } from "../api/alunos.js";
 import { lerToken, apagarToken } from "../api/token.js";
-import "./topbar.js";
+
+const ROTULOS_STATUS = {
+    agendada: "Agendada",
+    realizada: "Realizada",
+    cancelada: "Cancelada",
+    remarcada: "Remarcada",
+};
 
 const aulaId = Number(new URLSearchParams(window.location.search).get("id"));
 
@@ -9,12 +16,19 @@ const botaoSair = document.querySelector("#botao-sair");
 const mensagem = document.querySelector("#mensagem");
 const tituloAula = document.querySelector("#titulo-aula");
 
+const fichaStatus = document.querySelector("#ficha-status");
+const fichaAssunto = document.querySelector("#ficha-assunto");
+const botaoEditar = document.querySelector("#botao-editar");
+const avisoSalvo = document.querySelector("#aviso-salvo");
+
+const modalAula = document.querySelector("#modal-aula");
 const formAula = document.querySelector("#form-aula");
+const mensagemModal = document.querySelector("#mensagem-modal");
 const campoData = document.querySelector("#data");
 const campoStatus = document.querySelector("#status");
 const campoAssunto = document.querySelector("#assunto");
 const botaoSalvar = document.querySelector("#botao-salvar");
-const avisoSalvo = document.querySelector("#aviso-salvo");
+const botaoCancelar = document.querySelector("#botao-cancelar");
 
 const listaAlunos = document.querySelector("#lista-alunos");
 const vazioAlunos = document.querySelector("#vazio-alunos");
@@ -29,6 +43,7 @@ const botaoSalvarVinculo = document.querySelector("#botao-salvar-vinculo");
 const botaoCancelarVinculo = document.querySelector("#botao-cancelar-vinculo");
 
 let aula = null;
+let ativosPorId = new Map();
 
 function irParaLogin() {
     window.location.replace("./login.html");
@@ -52,33 +67,65 @@ function formatarData(iso) {
     return `${dia}/${mes}/${ano}`;
 }
 
+function guardarAtivos(alunos) {
+    ativosPorId = new Map(alunos.map((aluno) => [aluno.id, aluno.ativo]));
+}
+
 function mostrarAlunos() {
     listaAlunos.replaceChildren();
-    const alunos = aula.alunos ?? [];
+    const alunos = aula?.alunos ?? [];
     vazioAlunos.hidden = alunos.length > 0;
+
     for (const aluno of alunos) {
         const item = document.createElement("li");
-        item.textContent = aluno.nome;
+
+        const nome = document.createElement("span");
+        nome.textContent = aluno.nome;
+        item.append(nome);
+
+        if (ativosPorId.has(aluno.id)) {
+            const ativo = ativosPorId.get(aluno.id);
+            const selo = document.createElement("span");
+            selo.className = ativo ? "situacao ativo" : "situacao";
+            selo.textContent = ativo ? "Ativo" : "Inativo";
+            item.append(selo);
+        }
+
         listaAlunos.append(item);
     }
 }
 
-function preencherAula() {
-    const data = formatarData(aula.data);
+function preencherAula(dados) {
+    aula = dados;
+    const data = formatarData(dados.data);
     tituloAula.textContent = data;
     document.title = `Aula de ${data}`;
-    campoData.value = aula.data;
-    campoStatus.value = aula.status;
-    campoAssunto.value = aula.assunto ?? "";
+
+    const selo = document.createElement("span");
+    selo.className = dados.status === "realizada" ? "situacao ativo" : "situacao";
+    selo.textContent = ROTULOS_STATUS[dados.status] ?? dados.status;
+    fichaStatus.replaceChildren(selo);
+
+    fichaAssunto.textContent = dados.assunto || "—";
+    fichaAssunto.classList.toggle("vazio", !dados.assunto);
+
     mostrarAlunos();
 }
 
 async function carregarAula() {
     try {
-        aula = await buscarAula(aulaId);
-        preencherAula();
+        preencherAula(await buscarAula(aulaId));
     } catch (erro) {
         tratarErro(erro, "Não foi possível carregar a aula.");
+    }
+}
+
+async function carregarAlunosCadastrados() {
+    try {
+        guardarAtivos(await listarAlunos());
+        mostrarAlunos();
+    } catch (erro) {
+        tratarErro(erro, "Não foi possível carregar os alunos.");
     }
 }
 
@@ -86,6 +133,7 @@ async function abrirVinculo() {
     mensagemVinculo.textContent = "";
     try {
         const alunos = await listarAlunos();
+        guardarAtivos(alunos);
         const vinculados = new Set((aula.alunos ?? []).map((aluno) => aluno.id));
 
         const exibidos = alunos
@@ -127,7 +175,7 @@ async function iniciar() {
         window.location.replace("./aulas.html");
         return;
     }
-    await carregarAula();
+    await Promise.all([carregarAula(), carregarAlunosCadastrados()]);
 }
 
 botaoSair.addEventListener("click", () => {
@@ -135,10 +183,23 @@ botaoSair.addEventListener("click", () => {
     irParaLogin();
 });
 
+botaoEditar.addEventListener("click", () => {
+    if (!aula) {
+        return;
+    }
+    campoData.value = aula.data;
+    campoStatus.value = aula.status;
+    campoAssunto.value = aula.assunto ?? "";
+    mensagemModal.textContent = "";
+    avisoSalvo.textContent = "";
+    modalAula.showModal();
+});
+
+botaoCancelar.addEventListener("click", () => modalAula.close());
+
 formAula.addEventListener("submit", async (evento) => {
     evento.preventDefault();
-    mensagem.textContent = "";
-    avisoSalvo.textContent = "";
+    mensagemModal.textContent = "";
     botaoSalvar.disabled = true;
 
     try {
@@ -147,10 +208,11 @@ formAula.addEventListener("submit", async (evento) => {
             assunto: campoAssunto.value.trim(),
             status: campoStatus.value,
         });
+        modalAula.close();
         await carregarAula();
         avisoSalvo.textContent = "Aula salva.";
     } catch (erro) {
-        tratarErro(erro, "Não foi possível salvar a aula.");
+        tratarErro(erro, "Não foi possível salvar a aula.", mensagemModal);
     } finally {
         botaoSalvar.disabled = false;
     }

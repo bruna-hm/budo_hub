@@ -10,38 +10,29 @@
 <body class="pagina-aula">
   <header>
     <h1>Aulas</h1>
-    <nav aria-label="Principal">
-      <a href="./alunos.html">Alunos</a>
-      <a href="./aulas.html" aria-current="page">Aulas</a>
-    </nav>
-    <button type="button" id="botao-sair">Sair</button>
   </header>
 
   <main>
     <a class="voltar" href="./aulas.html">&larr; Voltar para as aulas</a>
     <p id="mensagem" role="alert"></p>
-    <h2 id="titulo-aula" class="titulo-aula">Aula</h2>
+    <h2 id="titulo-aula" class="titulo-pagina">Aula</h2>
 
     <div class="conteudo">
       <section class="principal">
-        <form id="form-aula">
-          <label for="data">Data</label>
-          <input id="data" name="data" type="date" required>
-
-          <label for="status">Status</label>
-          <select id="status" name="status">
-            <option value="agendada">Agendada</option>
-            <option value="realizada">Realizada</option>
-            <option value="cancelada">Cancelada</option>
-            <option value="remarcada">Remarcada</option>
-          </select>
-
-          <label for="assunto">Assunto</label>
-          <textarea id="assunto" name="assunto" rows="12"></textarea>
-
-          <button type="submit" id="botao-salvar">Salvar</button>
-          <p id="aviso-salvo" role="status"></p>
-        </form>
+        <dl class="dados">
+          <div>
+            <dt>Status</dt>
+            <dd id="ficha-status"></dd>
+          </div>
+          <div>
+            <dt>Assunto</dt>
+            <dd id="ficha-assunto" class="texto-longo"></dd>
+          </div>
+        </dl>
+        <div class="rodape-card">
+          <button type="button" id="botao-editar" class="botao-secundario">Editar aula</button>
+        </div>
+        <p id="aviso-salvo" role="status"></p>
       </section>
 
       <aside class="lateral" aria-labelledby="titulo-alunos">
@@ -52,6 +43,32 @@
       </aside>
     </div>
   </main>
+
+  <dialog id="modal-aula" aria-labelledby="titulo-modal-aula">
+    <h2 id="titulo-modal-aula">Editar aula</h2>
+    <form id="form-aula">
+      <p id="mensagem-modal" role="alert"></p>
+
+      <label for="data">Data</label>
+      <input id="data" name="data" type="date" required>
+
+      <label for="status">Status</label>
+      <select id="status" name="status">
+        <option value="agendada">Agendada</option>
+        <option value="realizada">Realizada</option>
+        <option value="cancelada">Cancelada</option>
+        <option value="remarcada">Remarcada</option>
+      </select>
+
+      <label for="assunto">Assunto</label>
+      <textarea id="assunto" name="assunto" rows="8"></textarea>
+
+      <div class="modal-botoes">
+        <button type="button" id="botao-cancelar" class="botao-secundario">Cancelar</button>
+        <button type="submit" id="botao-salvar">Salvar</button>
+      </div>
+    </form>
+  </dialog>
 
   <dialog id="modal-vinculo" aria-labelledby="titulo-vinculo">
     <h2 id="titulo-vinculo">Vincular alunos</h2>
