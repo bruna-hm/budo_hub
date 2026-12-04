@@ -1,5 +1,6 @@
 import { listarAlunos, cadastrarAluno, excluirAluno, editarAluno } from "../api/alunos.js";
 import { lerToken, apagarToken } from "../api/token.js";
+import "./topbar.js";
 
 const lista = document.querySelector("#lista-alunos");
 const mensagem = document.querySelector("#mensagem");

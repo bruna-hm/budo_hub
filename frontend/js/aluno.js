@@ -5,6 +5,7 @@ import {
     excluirPagamento,
 } from "../api/pagamentos.js";
 import { lerToken, apagarToken } from "../api/token.js";
+import "./topbar.js";
 
 const LIMITE_PAGAMENTOS = 2;
 

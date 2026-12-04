@@ -5,6 +5,7 @@ import {
     excluirAula,
 } from "../api/aulas.js";
 import { lerToken, apagarToken } from "../api/token.js";
+import "./topbar.js";
 
 const ROTULOS_STATUS = {
     agendada: "Agendada",

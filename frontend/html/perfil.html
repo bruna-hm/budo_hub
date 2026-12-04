@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Perfil</title>
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/perfil.css">
+</head>
+<body class="pagina-perfil">
+  <header>
+    <h1>Perfil</h1>
+  </header>
+
+  <main>
+    <p id="mensagem" role="alert"></p>
+
+    <section class="cartao">
+      <h2>Dados do perfil</h2>
+      <form id="form-perfil">
+        <label for="email">E-mail</label>
+        <input id="email" name="email" type="email" readonly>
+
+        <label for="nome">Nome</label>
+        <input id="nome" name="nome" type="text" autocomplete="given-name">
+
+        <label for="sobrenome">Sobrenome</label>
+        <input id="sobrenome" name="sobrenome" type="text" autocomplete="family-name">
+
+        <label for="nome-exibicao">Nome na barra do topo</label>
+        <input id="nome-exibicao" name="nome-exibicao" type="text" autocomplete="off">
+        <p class="dica">Por exemplo, o nome da sua academia.</p>
+
+        <label for="logo">Logo</label>
+        <div class="logo-linha">
+          <img id="previa-logo" alt="Prévia do logo" hidden>
+          <p id="sem-logo" class="dica">Nenhum logo definido.</p>
+          <button type="button" id="botao-remover-logo" class="botao-secundario" hidden>Remover logo</button>
+        </div>
+        <input id="logo" name="logo" type="file" accept="image/png,image/jpeg,image/webp">
+        <p class="dica">PNG, JPEG ou WebP. A imagem é reduzida automaticamente.</p>
+
+        <button type="submit" id="botao-salvar-perfil">Salvar perfil</button>
+        <p id="aviso-perfil" role="status"></p>
+      </form>
+    </section>
+
+    <section class="cartao">
+      <h2>Trocar senha</h2>
+      <form id="form-senha">
+        <p id="mensagem-senha" role="alert"></p>
+
+        <label for="senha-atual">Senha atual</label>
+        <input id="senha-atual" name="senha-atual" type="password" autocomplete="current-password" required>
+
+        <label for="nova-senha">Nova senha</label>
+        <input id="nova-senha" name="nova-senha" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+
+        <label for="confirmacao">Confirmar nova senha</label>
+        <input id="confirmacao" name="confirmacao" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+
+        <button type="submit" id="botao-salvar-senha">Trocar senha</button>
+        <p id="aviso-senha" role="status"></p>
+      </form>
+    </section>
+  </main>
+
+  <script type="module" src="../js/perfil.js"></script>
+</body>
+</html>

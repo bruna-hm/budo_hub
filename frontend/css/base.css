@@ -134,3 +134,114 @@ nav a:focus-visible {
     outline: 3px solid var(--destaque);
     outline-offset: 2px;
 }
+
+.so-leitor {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+body header.topbar {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    max-width: none;
+    margin: 0;
+    padding: 0.6rem 1.25rem;
+    background: var(--superficie);
+    border-bottom: 1px solid var(--borda);
+}
+
+.topbar [hidden] {
+    display: none !important;
+}
+
+.topbar .marca {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-width: 0;
+    color: var(--texto);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.topbar .marca-logo,
+.topbar .marca-inicial {
+    flex: none;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 6px;
+}
+
+.topbar .marca-logo {
+    object-fit: contain;
+}
+
+.topbar .marca-inicial {
+    display: grid;
+    place-items: center;
+    background: var(--destaque);
+    color: var(--destaque-texto);
+}
+
+.topbar .marca-nome {
+    max-width: 14rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.topbar nav {
+    flex: 1;
+    justify-content: center;
+}
+
+.topbar .usuario {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.topbar .usuario button {
+    margin-top: 0;
+}
+
+.topbar .perfil-link {
+    display: grid;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    border: 1px solid var(--borda);
+    border-radius: 50%;
+    color: var(--texto);
+}
+
+.topbar .perfil-link svg {
+    width: 1.4rem;
+    height: 1.4rem;
+}
+
+.topbar .perfil-link:hover,
+.topbar .perfil-link[aria-current="page"] {
+    border-color: var(--destaque);
+    color: var(--destaque);
+}
+
+.topbar .perfil-link:focus-visible {
+    outline: 3px solid var(--destaque);
+    outline-offset: 2px;
+}
+
+@media (max-width: 40rem) {
+    .topbar nav {
+        order: 3;
+        flex-basis: 100%;
+    }
+}

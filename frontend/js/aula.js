@@ -1,6 +1,7 @@
 import { buscarAula, editarAula, definirAlunosDaAula } from "../api/aulas.js";
 import { listarAlunos } from "../api/alunos.js";
 import { lerToken, apagarToken } from "../api/token.js";
+import "./topbar.js";
 
 const aulaId = Number(new URLSearchParams(window.location.search).get("id"));
 
