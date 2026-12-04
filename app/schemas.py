@@ -66,11 +66,29 @@ class PagamentoUpdate(BaseModel):
 class Usuario(BaseModel):
     id: int
     email: EmailStr
-    
+    nome: str | None = None
+    sobrenome: str | None = None
+    nome_exibicao: str | None = None
+    logo: str | None = None
+
 class UsuarioCreate(BaseModel):
     email: EmailStr
     senha: str = Field(..., min_length=8, max_length=128)
-    
+
 class UsuarioToken(BaseModel):
     access_token: str
     token_type: str = "bearer"
+
+class PerfilUpdate(BaseModel):
+    nome: str | None = Field(default=None, max_length=60)
+    sobrenome: str | None = Field(default=None, max_length=80)
+    nome_exibicao: str | None = Field(default=None, max_length=60)
+    logo: str | None = Field(
+        default=None,
+        max_length=300_000,
+        pattern=r"^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$",
+    )
+
+class SenhaUpdate(BaseModel):
+    senha_atual: str
+    nova_senha: str = Field(..., min_length=8, max_length=128)
