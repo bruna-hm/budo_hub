@@ -3,6 +3,7 @@ import { buscarAluno, editarAluno } from "../api/alunos.js";
 import {
     listarPagamentos,
     cadastrarPagamento,
+    editarPagamento,
     excluirPagamento,
 } from "../api/pagamentos.js";
 import { lerToken, apagarToken } from "../api/token.js";
@@ -47,8 +48,18 @@ const campoStatusPagamento = document.querySelector("#status-pagamento");
 const botaoSalvarPagamento = document.querySelector("#botao-salvar-pagamento");
 const botaoCancelarPagamento = document.querySelector("#botao-cancelar-pagamento");
 
+const modalEdicao = document.querySelector("#modal-editar-pagamento");
+const formEdicao = document.querySelector("#form-editar-pagamento");
+const mensagemEdicao = document.querySelector("#mensagem-editar-pagamento");
+const resumoEdicao = document.querySelector("#resumo-edicao");
+const campoEditarStatus = document.querySelector("#editar-status");
+const campoEditarData = document.querySelector("#editar-data");
+const botaoSalvarEdicao = document.querySelector("#botao-salvar-edicao");
+const botaoCancelarEdicao = document.querySelector("#botao-cancelar-edicao");
+
 let aluno = null;
 let pagamentos = [];
+let pagamentoEmEdicao = null;
 
 function irParaLogin() {
     window.location.replace("./login.html");
@@ -95,6 +106,13 @@ function converterParaCentavos(texto) {
     return Number(reais) * 100 + Number(centavos.padEnd(2, "0"));
 }
 
+function hoje() {
+    const agora = new Date();
+    const mes = String(agora.getMonth() + 1).padStart(2, "0");
+    const dia = String(agora.getDate()).padStart(2, "0");
+    return `${agora.getFullYear()}-${mes}-${dia}`;
+}
+
 function mostrarCampo(elemento, valor) {
     elemento.textContent = valor || "—";
     elemento.classList.toggle("vazio", !valor);
@@ -131,6 +149,18 @@ function montarItem(pagamento) {
         ? `Pago em ${formatarData(pagamento.data_pagamento)}`
         : "Sem data de pagamento";
 
+    const botaoEditarPagamento = document.createElement("button");
+    botaoEditarPagamento.type = "button";
+    botaoEditarPagamento.className = "botao-secundario";
+    botaoEditarPagamento.textContent = "Editar";
+    botaoEditarPagamento.setAttribute(
+        "aria-label",
+        `Editar o pagamento de ${formatarMes(pagamento.mes_referencia)}`
+    );
+    botaoEditarPagamento.addEventListener("click", () =>
+        abrirEdicaoPagamento(pagamento)
+    );
+
     const botaoExcluir = document.createElement("button");
     botaoExcluir.type = "button";
     botaoExcluir.className = "botao-excluir";
@@ -141,7 +171,11 @@ function montarItem(pagamento) {
     );
     botaoExcluir.addEventListener("click", () => confirmarExclusao(pagamento));
 
-    item.append(mes, valor, selo, data, botaoExcluir);
+    const acoes = document.createElement("div");
+    acoes.className = "acoes-item";
+    acoes.append(botaoEditarPagamento, botaoExcluir);
+
+    item.append(mes, valor, selo, data, acoes);
     return item;
 }
 
@@ -169,6 +203,15 @@ function mostrarPagamentos() {
         !filtro && ordenados.length > LIMITE_PAGAMENTOS
             ? `Mostrando os ${LIMITE_PAGAMENTOS} mais recentes de ${ordenados.length}. Use o filtro para ver outro mês.`
             : "";
+}
+
+function abrirEdicaoPagamento(pagamento) {
+    pagamentoEmEdicao = pagamento;
+    resumoEdicao.textContent = `${formatarMes(pagamento.mes_referencia)} · ${formatarValor(pagamento.valor)}`;
+    campoEditarStatus.value = pagamento.status;
+    campoEditarData.value = pagamento.data_pagamento ?? "";
+    mensagemEdicao.textContent = "";
+    modalEdicao.showModal();
 }
 
 async function confirmarExclusao(pagamento) {
@@ -297,6 +340,39 @@ formPagamento.addEventListener("submit", async (evento) => {
         tratarErro(erro, "Não foi possível cadastrar o pagamento.", mensagemPagamento);
     } finally {
         botaoSalvarPagamento.disabled = false;
+    }
+});
+
+campoEditarStatus.addEventListener("change", () => {
+    if (campoEditarStatus.value === "pago" && !campoEditarData.value) {
+        campoEditarData.value = hoje();
+    }
+    if (campoEditarStatus.value === "pendente") {
+        campoEditarData.value = "";
+    }
+});
+
+botaoCancelarEdicao.addEventListener("click", () => modalEdicao.close());
+
+formEdicao.addEventListener("submit", async (evento) => {
+    evento.preventDefault();
+    mensagemEdicao.textContent = "";
+    if (!pagamentoEmEdicao) {
+        return;
+    }
+
+    botaoSalvarEdicao.disabled = true;
+    try {
+        await editarPagamento(pagamentoEmEdicao.id, {
+            status: campoEditarStatus.value,
+            data_pagamento: campoEditarData.value || null,
+        });
+        modalEdicao.close();
+        await carregarPagamentos();
+    } catch (erro) {
+        tratarErro(erro, "Não foi possível salvar o pagamento.", mensagemEdicao);
+    } finally {
+        botaoSalvarEdicao.disabled = false;
     }
 });
 

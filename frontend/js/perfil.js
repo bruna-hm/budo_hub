@@ -9,29 +9,49 @@ const TIPOS_ACEITOS = ["image/png", "image/jpeg", "image/webp"];
 
 const botaoSair = document.querySelector("#botao-sair");
 const mensagem = document.querySelector("#mensagem");
+const aviso = document.querySelector("#aviso");
 
-const formPerfil = document.querySelector("#form-perfil");
-const campoEmail = document.querySelector("#email");
-const campoNome = document.querySelector("#nome");
-const campoSobrenome = document.querySelector("#sobrenome");
-const campoNomeExibicao = document.querySelector("#nome-exibicao");
-const campoLogo = document.querySelector("#logo");
+const fichaEmail = document.querySelector("#ficha-email");
+const fichaNome = document.querySelector("#ficha-nome");
+const fichaSobrenome = document.querySelector("#ficha-sobrenome");
+const fichaAcademia = document.querySelector("#ficha-academia");
 const previaLogo = document.querySelector("#previa-logo");
 const semLogo = document.querySelector("#sem-logo");
-const botaoRemoverLogo = document.querySelector("#botao-remover-logo");
-const botaoSalvarPerfil = document.querySelector("#botao-salvar-perfil");
-const avisoPerfil = document.querySelector("#aviso-perfil");
 
+const botaoEditarDados = document.querySelector("#botao-editar-dados");
+const botaoEditarAcademia = document.querySelector("#botao-editar-academia");
+const botaoTrocarSenha = document.querySelector("#botao-trocar-senha");
+
+const modalDados = document.querySelector("#modal-dados");
+const formDados = document.querySelector("#form-dados");
+const mensagemDados = document.querySelector("#mensagem-dados");
+const campoNome = document.querySelector("#nome");
+const campoSobrenome = document.querySelector("#sobrenome");
+const botaoSalvarDados = document.querySelector("#botao-salvar-dados");
+const botaoCancelarDados = document.querySelector("#botao-cancelar-dados");
+
+const modalAcademia = document.querySelector("#modal-academia");
+const formAcademia = document.querySelector("#form-academia");
+const mensagemAcademia = document.querySelector("#mensagem-academia");
+const campoNomeExibicao = document.querySelector("#nome-exibicao");
+const campoLogo = document.querySelector("#logo");
+const previaModalLogo = document.querySelector("#previa-modal-logo");
+const botaoRemoverLogo = document.querySelector("#botao-remover-logo");
+const botaoSalvarAcademia = document.querySelector("#botao-salvar-academia");
+const botaoCancelarAcademia = document.querySelector("#botao-cancelar-academia");
+
+const modalSenha = document.querySelector("#modal-senha");
 const formSenha = document.querySelector("#form-senha");
 const mensagemSenha = document.querySelector("#mensagem-senha");
 const campoSenhaAtual = document.querySelector("#senha-atual");
 const campoNovaSenha = document.querySelector("#nova-senha");
 const campoConfirmacao = document.querySelector("#confirmacao");
 const botaoSalvarSenha = document.querySelector("#botao-salvar-senha");
-const avisoSenha = document.querySelector("#aviso-senha");
+const botaoCancelarSenha = document.querySelector("#botao-cancelar-senha");
 
-let logoAtual = null;
-let logoAlterado = false;
+let perfil = null;
+// undefined = logo não mexido, null = remover, texto = novo logo
+let logoModal;
 
 function irParaLogin() {
     window.location.replace("./login.html");
@@ -47,26 +67,53 @@ function tratarErro(erro, textoPadrao, alvo = mensagem) {
         typeof erro.detail === "string" ? erro.detail : textoPadrao;
 }
 
-function mostrarLogo() {
-    const temLogo = Boolean(logoAtual);
+function mostrarCampo(elemento, valor) {
+    elemento.textContent = valor || "—";
+    elemento.classList.toggle("vazio", !valor);
+}
+
+function preencherPerfil(dados) {
+    perfil = dados;
+    mostrarCampo(fichaEmail, dados.email);
+    mostrarCampo(fichaNome, dados.nome);
+    mostrarCampo(fichaSobrenome, dados.sobrenome);
+    mostrarCampo(fichaAcademia, dados.nome_exibicao);
+
+    const temLogo = Boolean(dados.logo);
     previaLogo.hidden = !temLogo;
     semLogo.hidden = temLogo;
-    botaoRemoverLogo.hidden = !temLogo;
     if (temLogo) {
-        previaLogo.src = logoAtual;
+        previaLogo.src = dados.logo;
     } else {
         previaLogo.removeAttribute("src");
     }
 }
 
-function preencherPerfil(perfil) {
-    campoEmail.value = perfil.email;
-    campoNome.value = perfil.nome ?? "";
-    campoSobrenome.value = perfil.sobrenome ?? "";
-    campoNomeExibicao.value = perfil.nome_exibicao ?? "";
-    logoAtual = perfil.logo ?? null;
-    logoAlterado = false;
-    mostrarLogo();
+function mostrarLogoModal(origem) {
+    previaModalLogo.hidden = !origem;
+    botaoRemoverLogo.hidden = !origem;
+    if (origem) {
+        previaModalLogo.src = origem;
+    } else {
+        previaModalLogo.removeAttribute("src");
+    }
+}
+
+async function salvar(campos, { modal, erroAlvo, textoAviso }) {
+    erroAlvo.textContent = "";
+    try {
+        const atualizado = await editarPerfil(campos);
+        preencherPerfil(atualizado);
+        atualizarTopbar(atualizado);
+        if (modal) {
+            modal.close();
+        }
+        aviso.textContent = textoAviso;
+        return true;
+    } catch (erro) {
+        tratarErro(erro, "Não foi possível salvar.", erroAlvo);
+        return false;
+    }
 }
 
 function carregarImagem(arquivo) {
@@ -114,20 +161,61 @@ botaoSair.addEventListener("click", () => {
     irParaLogin();
 });
 
+botaoEditarDados.addEventListener("click", () => {
+    if (!perfil) {
+        return;
+    }
+    campoNome.value = perfil.nome ?? "";
+    campoSobrenome.value = perfil.sobrenome ?? "";
+    mensagemDados.textContent = "";
+    aviso.textContent = "";
+    modalDados.showModal();
+});
+
+botaoCancelarDados.addEventListener("click", () => modalDados.close());
+
+formDados.addEventListener("submit", async (evento) => {
+    evento.preventDefault();
+    botaoSalvarDados.disabled = true;
+    await salvar(
+        {
+            nome: campoNome.value.trim() || null,
+            sobrenome: campoSobrenome.value.trim() || null,
+        },
+        { modal: modalDados, erroAlvo: mensagemDados, textoAviso: "Dados salvos." }
+    );
+    botaoSalvarDados.disabled = false;
+});
+
+botaoEditarAcademia.addEventListener("click", () => {
+    if (!perfil) {
+        return;
+    }
+    campoNomeExibicao.value = perfil.nome_exibicao ?? "";
+    campoLogo.value = "";
+    logoModal = undefined;
+    mostrarLogoModal(perfil.logo);
+    mensagemAcademia.textContent = "";
+    aviso.textContent = "";
+    modalAcademia.showModal();
+});
+
+botaoCancelarAcademia.addEventListener("click", () => modalAcademia.close());
+
 campoLogo.addEventListener("change", async () => {
-    mensagem.textContent = "";
+    mensagemAcademia.textContent = "";
     const arquivo = campoLogo.files[0];
     if (!arquivo) {
         return;
     }
 
     if (!TIPOS_ACEITOS.includes(arquivo.type)) {
-        mensagem.textContent = "Use uma imagem PNG, JPEG ou WebP.";
+        mensagemAcademia.textContent = "Use uma imagem PNG, JPEG ou WebP.";
         campoLogo.value = "";
         return;
     }
     if (arquivo.size > TAMANHO_MAXIMO) {
-        mensagem.textContent = "A imagem é grande demais (máximo de 5 MB).";
+        mensagemAcademia.textContent = "A imagem é grande demais (máximo de 5 MB).";
         campoLogo.value = "";
         return;
     }
@@ -136,55 +224,54 @@ campoLogo.addEventListener("change", async () => {
         const imagem = await carregarImagem(arquivo);
         const reduzida = reduzirImagem(imagem);
         if (reduzida.length > LIMITE_LOGO) {
-            mensagem.textContent = "A imagem continua grande demais. Tente uma mais simples.";
-        } else {
-            logoAtual = reduzida;
-            logoAlterado = true;
-            mostrarLogo();
+            mensagemAcademia.textContent =
+                "A imagem continua grande demais. Tente uma mais simples.";
+            campoLogo.value = "";
+            return;
         }
+        logoModal = reduzida;
+        mostrarLogoModal(reduzida);
     } catch {
-        mensagem.textContent = "Não foi possível ler essa imagem.";
+        mensagemAcademia.textContent = "Não foi possível ler essa imagem.";
+        campoLogo.value = "";
     }
-    campoLogo.value = "";
 });
 
 botaoRemoverLogo.addEventListener("click", () => {
-    logoAtual = null;
-    logoAlterado = true;
-    mostrarLogo();
+    logoModal = null;
+    campoLogo.value = "";
+    mostrarLogoModal(null);
 });
 
-formPerfil.addEventListener("submit", async (evento) => {
+formAcademia.addEventListener("submit", async (evento) => {
     evento.preventDefault();
-    mensagem.textContent = "";
-    avisoPerfil.textContent = "";
-    botaoSalvarPerfil.disabled = true;
+    botaoSalvarAcademia.disabled = true;
 
-    try {
-        const campos = {
-            nome: campoNome.value.trim() || null,
-            sobrenome: campoSobrenome.value.trim() || null,
-            nome_exibicao: campoNomeExibicao.value.trim() || null,
-        };
-        if (logoAlterado) {
-            campos.logo = logoAtual;
-        }
-
-        const perfil = await editarPerfil(campos);
-        preencherPerfil(perfil);
-        atualizarTopbar(perfil);
-        avisoPerfil.textContent = "Perfil salvo.";
-    } catch (erro) {
-        tratarErro(erro, "Não foi possível salvar o perfil.");
-    } finally {
-        botaoSalvarPerfil.disabled = false;
+    const campos = { nome_exibicao: campoNomeExibicao.value.trim() || null };
+    if (logoModal !== undefined) {
+        campos.logo = logoModal;
     }
+
+    await salvar(campos, {
+        modal: modalAcademia,
+        erroAlvo: mensagemAcademia,
+        textoAviso: "Academia salva.",
+    });
+    botaoSalvarAcademia.disabled = false;
 });
+
+botaoTrocarSenha.addEventListener("click", () => {
+    formSenha.reset();
+    mensagemSenha.textContent = "";
+    aviso.textContent = "";
+    modalSenha.showModal();
+});
+
+botaoCancelarSenha.addEventListener("click", () => modalSenha.close());
 
 formSenha.addEventListener("submit", async (evento) => {
     evento.preventDefault();
     mensagemSenha.textContent = "";
-    avisoSenha.textContent = "";
 
     if (campoNovaSenha.value !== campoConfirmacao.value) {
         mensagemSenha.textContent = "A confirmação não confere com a nova senha.";
@@ -194,8 +281,8 @@ formSenha.addEventListener("submit", async (evento) => {
     botaoSalvarSenha.disabled = true;
     try {
         await trocarSenha(campoSenhaAtual.value, campoNovaSenha.value);
-        formSenha.reset();
-        avisoSenha.textContent = "Senha alterada.";
+        modalSenha.close();
+        aviso.textContent = "Senha alterada.";
     } catch (erro) {
         tratarErro(
             erro,

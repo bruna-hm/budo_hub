@@ -13,8 +13,41 @@
 }
 
 .cartao h2 {
-    margin: 0 0 0.5rem;
+    margin: 0 0 0.75rem;
     font-size: 1.1rem;
+}
+
+.dados {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+}
+
+.dados dt {
+    margin-bottom: 0.15rem;
+    color: var(--texto-suave);
+    font-size: 0.85rem;
+}
+
+.dados dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.dados dd.vazio {
+    color: var(--texto-suave);
+}
+
+.valor-destaque {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.valor-destaque.vazio {
+    color: var(--texto-suave);
+    font-weight: 400;
 }
 
 .dica {
@@ -23,58 +56,51 @@
     font-size: 0.85rem;
 }
 
-input[readonly] {
-    opacity: 0.7;
-}
-
-.logo-linha {
+.logo-exibicao {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: 0.75rem;
-    margin-bottom: 0.4rem;
+    min-height: 4rem;
+    margin-top: 0.5rem;
 }
 
-.logo-linha p {
+.logo-exibicao p {
     margin: 0;
 }
 
-.logo-linha button {
-    margin-top: 0;
-}
-
-#previa-logo {
-    width: 4rem;
-    height: 4rem;
+#previa-logo,
+#previa-modal-logo {
+    width: 5rem;
+    height: 5rem;
     object-fit: contain;
     background: var(--fundo);
     border: 1px solid var(--borda);
     border-radius: var(--raio);
 }
 
-#aviso-perfil,
-#aviso-senha {
-    margin: 0.5rem 0 0;
+.rodape-card {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--borda);
+}
+
+.rodape-card button {
+    margin-top: 0;
+}
+
+#aviso {
+    margin: 0 0 1rem;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--destaque);
+    border-radius: var(--raio);
     color: var(--destaque);
     font-size: 0.9rem;
 }
 
-#aviso-perfil:empty,
-#aviso-senha:empty {
-    display: none;
-}
-
-#mensagem-senha {
-    margin: 0 0 0.5rem;
-    padding: 0.6rem 0.8rem;
-    border: 1px solid var(--erro);
-    border-radius: var(--raio);
-    background: var(--erro-fundo);
-    color: var(--erro);
-    font-size: 0.9rem;
-}
-
-#mensagem-senha:empty {
+#aviso:empty {
     display: none;
 }
 
@@ -86,4 +112,84 @@ input[readonly] {
 
 .botao-secundario:hover {
     background: var(--fundo);
+}
+
+.botao-excluir {
+    background: transparent;
+    color: var(--erro);
+    border: 1px solid var(--erro);
+}
+
+.botao-excluir:hover {
+    background: var(--erro-fundo);
+}
+
+dialog {
+    width: min(28rem, calc(100% - 2rem));
+    max-height: calc(100% - 2rem);
+    overflow-y: auto;
+    padding: 1.5rem;
+    background: var(--superficie);
+    color: var(--texto);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+}
+
+dialog::backdrop {
+    background: rgba(0, 0, 0, 0.5);
+}
+
+dialog h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.1rem;
+}
+
+.modal-botoes {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+.modal-botoes button {
+    margin-top: 0;
+}
+
+#mensagem-dados,
+#mensagem-academia,
+#mensagem-logo,
+#mensagem-senha {
+    margin: 0 0 0.5rem;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--erro);
+    border-radius: var(--raio);
+    background: var(--erro-fundo);
+    color: var(--erro);
+    font-size: 0.9rem;
+}
+
+#mensagem-dados:empty,
+#mensagem-academia:empty,
+#mensagem-logo:empty,
+#mensagem-senha:empty {
+    display: none;
+}
+
+.academia-exibicao {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.academia-exibicao p {
+    margin: 0;
+}
+
+.logo-exibicao {
+    gap: 0.75rem;
+}
+
+.logo-exibicao button {
+    margin-top: 0;
 }

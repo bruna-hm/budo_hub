@@ -10,11 +10,6 @@
 <body class="pagina-aulas">
   <header>
     <h1>Aulas</h1>
-    <nav aria-label="Principal">
-      <a href="./alunos.html">Alunos</a>
-      <a href="./aulas.html" aria-current="page">Aulas</a>
-    </nav>
-    <button type="button" id="botao-sair">Sair</button>
   </header>
 
   <main>
@@ -22,6 +17,18 @@
 
     <div class="barra-acoes">
       <button type="button" id="botao-nova">Nova aula</button>
+
+      <div class="filtros">
+        <div class="filtro">
+          <label for="filtro-mes">Mês</label>
+          <input id="filtro-mes" type="month" placeholder="AAAA-MM" pattern="\d{4}-\d{2}">
+        </div>
+        <div class="filtro">
+          <label for="filtro-dia">Dia</label>
+          <input id="filtro-dia" type="date">
+        </div>
+        <button type="button" id="botao-limpar-filtros" class="botao-secundario">Limpar</button>
+      </div>
     </div>
 
     <div class="tabela-rolagem">
@@ -49,8 +56,10 @@
       <label for="data">Data</label>
       <input id="data" name="data" type="date" required>
 
-      <label for="assunto">Assunto</label>
-      <textarea id="assunto" name="assunto" rows="4" required></textarea>
+      <div id="bloco-assunto">
+        <label for="assunto">Assunto</label>
+        <textarea id="assunto" name="assunto" rows="4"></textarea>
+      </div>
 
       <label for="status">Status</label>
       <select id="status" name="status">

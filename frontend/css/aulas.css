@@ -262,3 +262,37 @@ dialog textarea {
         display: none;
     }
 }
+
+.filtros {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.5rem;
+}
+
+.filtro {
+    display: grid;
+    gap: 0.2rem;
+}
+
+.filtro label {
+    margin: 0;
+    color: var(--texto-suave);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.filtros button {
+    margin-top: 0;
+    padding: 0.65rem 0.9rem;
+}
+
+@media (max-width: 40rem) {
+    .filtros {
+        width: 100%;
+    }
+
+    .filtro {
+        flex: 1 1 8rem;
+    }
+}

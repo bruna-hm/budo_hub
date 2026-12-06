@@ -274,3 +274,29 @@ dialog textarea {
     grid-template-columns: 1fr;
   }
 }
+
+.acoes-item {
+  display: flex;
+  gap: 0.4rem;
+  margin-left: auto;
+}
+
+#resumo-edicao {
+  margin: 0 0 0.75rem;
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+}
+
+#mensagem-editar-pagamento {
+  margin: 0 0 0.5rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--erro);
+  border-radius: var(--raio);
+  background: var(--erro-fundo);
+  color: var(--erro);
+  font-size: 0.9rem;
+}
+
+#mensagem-editar-pagamento:empty {
+  display: none;
+}

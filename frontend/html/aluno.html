@@ -108,6 +108,28 @@
     </form>
   </dialog>
 
+  <dialog id="modal-editar-pagamento" aria-labelledby="titulo-editar-pagamento">
+    <h2 id="titulo-editar-pagamento">Editar pagamento</h2>
+    <p id="resumo-edicao"></p>
+    <form id="form-editar-pagamento">
+      <p id="mensagem-editar-pagamento" role="alert"></p>
+
+      <label for="editar-status">Status</label>
+      <select id="editar-status" name="editar-status">
+        <option value="pago">Pago</option>
+        <option value="pendente">Pendente</option>
+      </select>
+
+      <label for="editar-data">Data do pagamento</label>
+      <input id="editar-data" name="editar-data" type="date">
+
+      <div class="modal-botoes">
+        <button type="button" id="botao-cancelar-edicao" class="botao-secundario">Cancelar</button>
+        <button type="submit" id="botao-salvar-edicao">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
   <script type="module" src="../js/aluno.js"></script>
 </body>
 </html>
