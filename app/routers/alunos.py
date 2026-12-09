@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from app.schemas import AlunoCreate, Aluno, AlunoUpdate
 from app.dados import alunos as alunos_dados
 from app.dependencias import usuario_atual
+from app.routers.tags import anexar_tags
 
 router = APIRouter(prefix="/alunos", tags=["alunos"])
 
@@ -9,14 +10,15 @@ def tupla_aluno(aluno): return Aluno(id=aluno[0], nome=aluno[1], contato=aluno[2
 
 @router.get("/", response_model=list[Aluno])
 def listar_alunos(usuario = Depends(usuario_atual)):
-    return [tupla_aluno(aluno) for aluno in alunos_dados.listar_alunos(usuario[0])]
+    alunos = [tupla_aluno(aluno) for aluno in alunos_dados.listar_alunos(usuario[0])]
+    return anexar_tags(alunos, "aluno", usuario[0])
 
 @router.get("/{aluno_id}", response_model=Aluno)
 def obter_aluno(aluno_id: int, usuario = Depends(usuario_atual)):
     aluno = alunos_dados.buscar_aluno(aluno_id, usuario[0])
     if not aluno:
         raise HTTPException(status_code=404, detail="Aluno não encontrado")
-    return tupla_aluno(aluno)
+    return anexar_tags([tupla_aluno(aluno)], "aluno", usuario[0])[0]
 
 @router.post("/", response_model=Aluno, status_code=201)
 def cadastrar_aluno(aluno: AlunoCreate, usuario = Depends(usuario_atual)):
@@ -41,7 +43,7 @@ def editar_aluno(aluno_id: int, dados: AlunoUpdate, usuario = Depends(usuario_at
     if "ativo" in enviados:
         alunos_dados.editar_ativo(aluno_id, enviados["ativo"], usuario_id)
     aluno_editado = alunos_dados.buscar_aluno(aluno_id, usuario_id)
-    return tupla_aluno(aluno_editado)
+    return anexar_tags([tupla_aluno(aluno_editado)], "aluno", usuario_id)[0]
 
 @router.delete("/{aluno_id}", status_code=204)
 def excluir_aluno(aluno_id: int, usuario = Depends(usuario_atual)):

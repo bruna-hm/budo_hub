@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tags</title>
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/tags.css">
+</head>
+<body class="pagina-tags">
+  <header>
+    <h1>Tags</h1>
+  </header>
+
+  <main>
+    <p id="mensagem" role="alert"></p>
+
+    <div class="barra-acoes">
+      <button type="button" id="botao-nova">Nova tag</button>
+    </div>
+
+    <ul id="lista-tags" class="lista-tags"></ul>
+    <p id="vazio" hidden>Você ainda não criou nenhuma tag.</p>
+  </main>
+
+  <dialog id="modal-tag" aria-labelledby="titulo-formulario">
+    <h2 id="titulo-formulario">Nova tag</h2>
+    <form id="form-tag">
+      <p id="mensagem-modal" role="alert"></p>
+
+      <label for="nome">Nome</label>
+      <input id="nome" name="nome" type="text" maxlength="40" autocomplete="off" required>
+
+      <label for="descricao">Descrição</label>
+      <textarea id="descricao" name="descricao" rows="2" maxlength="200"></textarea>
+
+      <p class="rotulo-campo" id="rotulo-cor">Cor</p>
+      <div id="paleta" class="paleta" role="radiogroup" aria-labelledby="rotulo-cor"></div>
+
+      <p class="rotulo-campo">Prévia</p>
+      <div id="previa" class="tags"></div>
+
+      <div class="modal-botoes">
+        <button type="button" id="botao-cancelar" class="botao-secundario">Cancelar</button>
+        <button type="submit" id="botao-salvar">Salvar tag</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="../js/tags.js"></script>
+</body>
+</html>

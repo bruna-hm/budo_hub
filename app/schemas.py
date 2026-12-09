@@ -1,12 +1,34 @@
 from pydantic import BaseModel, EmailStr, Field
 from typing import Literal
 
+class TagResumo(BaseModel):
+    id: int
+    nome: str
+    cor: str
+
+class Tag(TagResumo):
+    descricao: str | None = None
+
+class TagCreate(BaseModel):
+    nome: str = Field(min_length=1, max_length=40)
+    descricao: str | None = Field(default=None, max_length=200)
+    cor: str = Field(pattern=r"^#[0-9A-Fa-f]{6}$")
+
+class TagUpdate(BaseModel):
+    nome: str | None = Field(default=None, min_length=1, max_length=40)
+    descricao: str | None = Field(default=None, max_length=200)
+    cor: str | None = Field(default=None, pattern=r"^#[0-9A-Fa-f]{6}$")
+
+class TagsDoObjeto(BaseModel):
+    tag_ids: list[int]
+
 class Aluno(BaseModel):
     id: int
     nome: str
     contato: str | None = None
     observacao: str | None = None
     ativo: bool
+    tags: list[TagResumo] = []
 
 class AlunoCreate(BaseModel):
     nome: str
@@ -18,17 +40,19 @@ class AlunoUpdate(BaseModel):
     contato: str | None = None
     observacao: str | None = None
     ativo: bool | None = None
+
 class Aula(BaseModel):
     id: int
     data: str
     assunto: str | None = None
     status: str
-    
+    tags: list[TagResumo] = []
+
 class AulaCreate(BaseModel):
     data: str
     assunto: str | None = None
     status: Literal["agendada", "remarcada", "cancelada", "realizada"] = "realizada"
-    
+
 class AulaUpdate(BaseModel):
     data: str | None = None
     assunto: str | None = None
@@ -41,7 +65,6 @@ class AlunoResumo(BaseModel):
 class AulaDetalhe(Aula):
     alunos: list[AlunoResumo]
 
-
 class AlunosDaAula(BaseModel):
     aluno_ids: list[int]
 
@@ -49,9 +72,10 @@ class Pagamento(BaseModel):
     id : int
     aluno_id : int
     mes_referencia : str
-    valor : int 
+    valor : int
     data_pagamento : str | None = None
     status : Literal["pago", "pendente"]
+    tags: list[TagResumo] = []
 
 class PagamentoCreate(BaseModel):
     aluno_id : int
@@ -59,10 +83,12 @@ class PagamentoCreate(BaseModel):
     valor : int = Field(gt=0)
     data_pagamento : str | None = None
     status : Literal["pago", "pendente"]
+
 class PagamentoUpdate(BaseModel):
-    valor : int | None = Field(default = None, gt=0) 
+    valor : int | None = Field(default = None, gt=0)
     data_pagamento : str | None = None
     status : Literal["pago", "pendente"] | None = None
+
 class Usuario(BaseModel):
     id: int
     email: EmailStr

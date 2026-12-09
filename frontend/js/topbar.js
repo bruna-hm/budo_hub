@@ -12,6 +12,7 @@ const MODELO = `
   <nav aria-label="Principal">
     <a href="./alunos.html" data-pagina="alunos">Alunos</a>
     <a href="./aulas.html" data-pagina="aulas">Aulas</a>
+    <a href="./tags.html" data-pagina="tags">Tags</a>
   </nav>
   <div class="usuario">
     <a class="perfil-link" href="./perfil.html" data-pagina="perfil" aria-label="Meu perfil" title="Meu perfil">
@@ -44,6 +45,9 @@ function paginaAtual() {
     }
     if (arquivo === "aulas.html" || arquivo === "aula.html") {
         return "aulas";
+    }
+    if (arquivo === "tags.html") {
+        return "tags";
     }
     if (arquivo === "perfil.html") {
         return "perfil";

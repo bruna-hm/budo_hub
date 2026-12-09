@@ -41,6 +41,29 @@ def criar_tabelas(con):
                         status TEXT CHECK(status IN ('pago', 'pendente')) NOT NULL,
                         UNIQUE (aluno_id, mes_referencia)
                     );
+                    CREATE TABLE IF NOT EXISTS tags (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+                        nome TEXT NOT NULL COLLATE NOCASE,
+                        descricao TEXT,
+                        cor TEXT NOT NULL,
+                        UNIQUE (usuario_id, nome)
+                    );
+                    CREATE TABLE IF NOT EXISTS aluno_tag (
+                        aluno_id INTEGER NOT NULL REFERENCES alunos(id) ON DELETE CASCADE,
+                        tag_id INTEGER NOT NULL REFERENCES tags(id) ON DELETE CASCADE,
+                        PRIMARY KEY (aluno_id, tag_id)
+                    );
+                    CREATE TABLE IF NOT EXISTS aula_tag (
+                        aula_id INTEGER NOT NULL REFERENCES aulas(id) ON DELETE CASCADE,
+                        tag_id INTEGER NOT NULL REFERENCES tags(id) ON DELETE CASCADE,
+                        PRIMARY KEY (aula_id, tag_id)
+                    );             
+                    CREATE TABLE IF NOT EXISTS pagamento_tag (
+                        pagamento_id INTEGER NOT NULL REFERENCES pagamentos(id) ON DELETE CASCADE,
+                        tag_id INTEGER NOT NULL REFERENCES tags(id) ON DELETE CASCADE,
+                        PRIMARY KEY (pagamento_id, tag_id)
+                    );
                     """
         
     con.cursor().executescript(tabelas)

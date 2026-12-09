@@ -1,0 +1,186 @@
+.pagina-tags main {
+    max-width: 56rem;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 3rem;
+}
+
+.barra-acoes {
+    display: flex;
+    margin-bottom: 1rem;
+}
+
+.barra-acoes button {
+    margin-top: 0;
+}
+
+.lista-tags {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.cartao-tag {
+    display: grid;
+    gap: 0.6rem;
+    padding: 1rem 1.1rem;
+    background: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+}
+
+.cartao-tag .descricao {
+    margin: 0;
+    color: var(--texto);
+    font-size: 0.9rem;
+    overflow-wrap: anywhere;
+}
+
+.cartao-tag .descricao.vazio {
+    color: var(--texto-suave);
+}
+
+.cartao-tag .acoes {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--borda);
+}
+
+.cartao-tag .acoes button {
+    margin-top: 0;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.85rem;
+}
+
+.botao-secundario {
+    background: transparent;
+    color: var(--destaque);
+    border: 1px solid var(--destaque);
+}
+
+.botao-secundario:hover {
+    background: var(--fundo);
+}
+
+.botao-excluir {
+    background: transparent;
+    color: var(--erro);
+    border: 1px solid var(--erro);
+}
+
+.botao-excluir:hover {
+    background: var(--erro-fundo);
+}
+
+#vazio {
+    color: var(--texto-suave);
+}
+
+dialog {
+    width: min(28rem, calc(100% - 2rem));
+    max-height: calc(100% - 2rem);
+    overflow-y: auto;
+    padding: 1.5rem;
+    background: var(--superficie);
+    color: var(--texto);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+}
+
+dialog::backdrop {
+    background: rgba(0, 0, 0, 0.5);
+}
+
+dialog h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.1rem;
+}
+
+dialog textarea {
+    width: 100%;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+    background: var(--fundo);
+    color: inherit;
+    font: inherit;
+    resize: vertical;
+}
+
+.rotulo-campo {
+    margin: 0.8rem 0 0.4rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.paleta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+    padding: 0.25rem;
+}
+
+.amostra {
+    position: relative;
+    display: inline-block;
+    margin: 0;
+    cursor: pointer;
+}
+
+.amostra input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.amostra span:first-of-type {
+    display: block;
+    width: 1.9rem;
+    height: 1.9rem;
+    border-radius: 50%;
+    background: var(--cor-tag);
+}
+
+.amostra input:checked+span {
+    outline: 2px solid var(--texto);
+    outline-offset: 2px;
+}
+
+.amostra input:focus-visible+span {
+    outline: 3px solid var(--destaque);
+    outline-offset: 2px;
+}
+
+.modal-botoes {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+}
+
+.modal-botoes button {
+    margin-top: 0;
+}
+
+#mensagem-modal {
+    margin: 0 0 0.5rem;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--erro);
+    border-radius: var(--raio);
+    background: var(--erro-fundo);
+    color: var(--erro);
+    font-size: 0.9rem;
+}
+
+#mensagem-modal:empty {
+    display: none;
+}
