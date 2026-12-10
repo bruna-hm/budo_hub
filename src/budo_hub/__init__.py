@@ -1,2 +1,2 @@
 def main() -> None:
-    print("Hello from sistemamozi!")
+    print("Hello from Budo Hub!")

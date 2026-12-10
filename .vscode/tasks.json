@@ -33,6 +33,10 @@
                 "Frontend"
             ],
             "dependsOrder": "parallel",
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
             "problemMatcher": []
         }
     ]

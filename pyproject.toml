@@ -1,7 +1,7 @@
 [project]
-name = "sistemamozi"
+name = "budohub"
 version = "0.1.0"
-description = "Add your description here"
+description = "Sistema de gestão para academias de artes marciais"
 readme = "README.md"
 authors = [
     { name = "Bruna", email = "brunaahm@gmail.com" }
@@ -16,8 +16,11 @@ dependencies = [
 ]
 
 [project.scripts]
-sistemamozi = "sistemamozi:main"
+budohub = "budo_hub:main"
 
 [build-system]
 requires = ["uv_build>=0.13.5,<0.14.0"]
 build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "budo_hub"

@@ -13,7 +13,7 @@ try:
 finally:
     con.close()
 
-app = FastAPI()
+app = FastAPI(title="BudoHub")
 
 origins = ["http://localhost:5500",]
 

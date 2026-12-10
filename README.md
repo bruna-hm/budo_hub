@@ -1,4 +1,4 @@
-# Keiko-ryõ
+# BudoHub
 
 Sistema de controle de aulas e pagamentos para artes marciais
 
