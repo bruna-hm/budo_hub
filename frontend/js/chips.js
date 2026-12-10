@@ -23,3 +23,14 @@ export function criarListaChips(tags) {
     }
     return caixa;
 }
+
+export function mostrarTags(elemento, tags) {
+    elemento.replaceChildren();
+    if (!tags || tags.length === 0) {
+        elemento.textContent = "—";
+        elemento.classList.add("vazio");
+        return;
+    }
+    elemento.classList.remove("vazio");
+    elemento.append(criarListaChips(tags));
+}

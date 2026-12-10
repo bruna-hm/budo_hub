@@ -235,3 +235,8 @@ dialog textarea {
         grid-template-columns: 1fr;
     }
 }
+
+.rodape-card {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}

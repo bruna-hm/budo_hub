@@ -300,3 +300,12 @@ dialog textarea {
 #mensagem-editar-pagamento:empty {
   display: none;
 }
+
+.rodape-card {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.lista-pagamentos .tags {
+  width: 100%;
+}

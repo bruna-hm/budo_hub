@@ -296,3 +296,13 @@ dialog textarea {
         flex: 1 1 8rem;
     }
 }
+
+.pagina-aulas td .tags {
+    max-width: 18rem;
+}
+
+@media (max-width: 40rem) {
+    .pagina-aulas td .tags {
+        justify-content: flex-end;
+    }
+}

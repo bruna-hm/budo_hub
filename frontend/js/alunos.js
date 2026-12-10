@@ -1,5 +1,6 @@
 import { listarAlunos, cadastrarAluno, excluirAluno, editarAluno } from "../api/alunos.js";
 import { lerToken, apagarToken } from "../api/token.js";
+import { criarListaChips } from "./chips.js";
 import "./topbar.js";
 
 const lista = document.querySelector("#lista-alunos");
@@ -68,6 +69,14 @@ function montarLinha(aluno) {
     celulaSituacao.append(selo);
     celulaSituacao.dataset.rotulo = "Situação";
 
+    const celulaTags = document.createElement("td");
+    celulaTags.dataset.rotulo = "Tags";
+    if (aluno.tags && aluno.tags.length > 0) {
+        celulaTags.append(criarListaChips(aluno.tags));
+    } else {
+        celulaTags.textContent = "—";
+    }
+
     const botaoEditar = document.createElement("button");
     botaoEditar.type = "button";
     botaoEditar.className = "botao-secundario";
@@ -92,7 +101,7 @@ function montarLinha(aluno) {
 
     const grupoAcoes = document.createElement("div");
     grupoAcoes.className = "acoes";
-    grupoAcoes.append(botaoAlternar, botaoEditar, botaoExcluir);
+    grupoAcoes.append(botaoEditar, botaoAlternar, botaoExcluir);
 
     const celulaAcoes = document.createElement("td");
     celulaAcoes.append(grupoAcoes);
@@ -101,6 +110,7 @@ function montarLinha(aluno) {
         celulaNome,
         criarCelula(aluno.contato ?? "", "Contato"),
         celulaSituacao,
+        celulaTags,
         celulaAcoes,
     );
     return linha;

@@ -6,6 +6,7 @@ import {
     excluirAula,
 } from "../api/aulas.js";
 import { lerToken, apagarToken } from "../api/token.js";
+import { criarListaChips } from "./chips.js";
 
 const ROTULOS_STATUS = {
     agendada: "Agendada",
@@ -77,6 +78,14 @@ function montarLinha(aula) {
     celulaStatus.dataset.rotulo = "Status";
     celulaStatus.append(selo);
 
+    const celulaTags = document.createElement("td");
+    celulaTags.dataset.rotulo = "Tags";
+    if (aula.tags && aula.tags.length > 0) {
+        celulaTags.append(criarListaChips(aula.tags));
+    } else {
+        celulaTags.textContent = "—";
+    }
+
     const botaoEditar = document.createElement("button");
     botaoEditar.type = "button";
     botaoEditar.className = "botao-secundario";
@@ -98,7 +107,7 @@ function montarLinha(aula) {
     const celulaAcoes = document.createElement("td");
     celulaAcoes.append(grupoAcoes);
 
-    linha.append(celulaData, celulaStatus, celulaAcoes);
+    linha.append(celulaData, celulaStatus, celulaTags, celulaAcoes);
     return linha;
 }
 

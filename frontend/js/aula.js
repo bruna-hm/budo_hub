@@ -2,6 +2,8 @@ import "./topbar.js";
 import { buscarAula, editarAula, definirAlunosDaAula } from "../api/aulas.js";
 import { listarAlunos } from "../api/alunos.js";
 import { lerToken, apagarToken } from "../api/token.js";
+import { mostrarTags } from "./chips.js";
+import { abrirSeletorTags } from "./seletor-tags.js";
 
 const ROTULOS_STATUS = {
     agendada: "Agendada",
@@ -18,7 +20,9 @@ const tituloAula = document.querySelector("#titulo-aula");
 
 const fichaStatus = document.querySelector("#ficha-status");
 const fichaAssunto = document.querySelector("#ficha-assunto");
+const fichaTags = document.querySelector("#ficha-tags");
 const botaoEditar = document.querySelector("#botao-editar");
+const botaoEditarTags = document.querySelector("#botao-editar-tags");
 const avisoSalvo = document.querySelector("#aviso-salvo");
 
 const modalAula = document.querySelector("#modal-aula");
@@ -109,6 +113,7 @@ function preencherAula(dados) {
     fichaAssunto.textContent = dados.assunto || "—";
     fichaAssunto.classList.toggle("vazio", !dados.assunto);
 
+    mostrarTags(fichaTags, dados.tags);
     mostrarAlunos();
 }
 
@@ -193,6 +198,23 @@ botaoEditar.addEventListener("click", () => {
     mensagemModal.textContent = "";
     avisoSalvo.textContent = "";
     modalAula.showModal();
+});
+
+botaoEditarTags.addEventListener("click", () => {
+    if (!aula) {
+        return;
+    }
+    avisoSalvo.textContent = "";
+    abrirSeletorTags({
+        tipo: "aula",
+        objetoId: aulaId,
+        titulo: "Tags da aula",
+        tagsAtuais: aula.tags ?? [],
+        aoSalvar: (tags) => {
+            aula.tags = tags;
+            mostrarTags(fichaTags, tags);
+        },
+    });
 });
 
 botaoCancelar.addEventListener("click", () => modalAula.close());

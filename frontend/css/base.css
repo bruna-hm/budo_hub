@@ -274,3 +274,92 @@ body header.topbar {
     flex-wrap: wrap;
     gap: 0.35rem;
 }
+
+dialog.seletor-tags {
+    width: min(28rem, calc(100% - 2rem));
+    max-height: calc(100% - 2rem);
+    overflow-y: auto;
+    padding: 1.5rem;
+    background: var(--superficie);
+    color: var(--texto);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+}
+
+dialog.seletor-tags::backdrop {
+    background: rgba(0, 0, 0, 0.5);
+}
+
+.seletor-tags h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.1rem;
+}
+
+.seletor-lista {
+    display: grid;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.seletor-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.2rem 0.7rem;
+    margin: 0;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+    font-size: 1rem;
+    font-weight: 400;
+    cursor: pointer;
+}
+
+.seletor-item input {
+    width: auto;
+    padding: 0;
+}
+
+.seletor-descricao {
+    flex-basis: 100%;
+    padding-left: 1.8rem;
+    color: var(--texto-suave);
+    font-size: 0.85rem;
+}
+
+.seletor-vazio {
+    color: var(--texto-suave);
+}
+
+.seletor-erro {
+    margin: 0 0 0.5rem;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--erro);
+    border-radius: var(--raio);
+    background: var(--erro-fundo);
+    color: var(--erro);
+    font-size: 0.9rem;
+}
+
+.seletor-erro:empty {
+    display: none;
+}
+
+.seletor-tags .modal-botoes {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+.seletor-tags .modal-botoes button {
+    margin-top: 0;
+}
+
+.seletor-tags .botao-secundario {
+    background: transparent;
+    color: var(--destaque);
+    border: 1px solid var(--destaque);
+}

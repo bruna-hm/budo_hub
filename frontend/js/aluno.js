@@ -7,6 +7,8 @@ import {
     excluirPagamento,
 } from "../api/pagamentos.js";
 import { lerToken, apagarToken } from "../api/token.js";
+import { criarListaChips, mostrarTags } from "./chips.js";
+import { abrirSeletorTags } from "./seletor-tags.js";
 
 const LIMITE_PAGAMENTOS = 5;
 
@@ -19,7 +21,9 @@ const seloAluno = document.querySelector("#selo-aluno");
 const fichaNome = document.querySelector("#ficha-nome");
 const fichaContato = document.querySelector("#ficha-contato");
 const fichaObservacao = document.querySelector("#ficha-observacao");
+const fichaTags = document.querySelector("#ficha-tags");
 const botaoEditar = document.querySelector("#botao-editar");
+const botaoEditarTags = document.querySelector("#botao-editar-tags");
 const avisoSalvo = document.querySelector("#aviso-salvo");
 
 const modalAluno = document.querySelector("#modal-aluno");
@@ -127,6 +131,20 @@ function preencherAluno(dados) {
     mostrarCampo(fichaNome, dados.nome);
     mostrarCampo(fichaContato, dados.contato);
     mostrarCampo(fichaObservacao, dados.observacao);
+    mostrarTags(fichaTags, dados.tags);
+}
+
+function abrirTagsPagamento(pagamento) {
+    abrirSeletorTags({
+        tipo: "pagamento",
+        objetoId: pagamento.id,
+        titulo: `Tags do pagamento de ${formatarMes(pagamento.mes_referencia)}`,
+        tagsAtuais: pagamento.tags ?? [],
+        aoSalvar: (tags) => {
+            pagamento.tags = tags;
+            mostrarPagamentos();
+        },
+    });
 }
 
 function montarItem(pagamento) {
@@ -161,6 +179,16 @@ function montarItem(pagamento) {
         abrirEdicaoPagamento(pagamento)
     );
 
+    const botaoTags = document.createElement("button");
+    botaoTags.type = "button";
+    botaoTags.className = "botao-secundario";
+    botaoTags.textContent = "Tags";
+    botaoTags.setAttribute(
+        "aria-label",
+        `Tags do pagamento de ${formatarMes(pagamento.mes_referencia)}`
+    );
+    botaoTags.addEventListener("click", () => abrirTagsPagamento(pagamento));
+
     const botaoExcluir = document.createElement("button");
     botaoExcluir.type = "button";
     botaoExcluir.className = "botao-excluir";
@@ -173,9 +201,13 @@ function montarItem(pagamento) {
 
     const acoes = document.createElement("div");
     acoes.className = "acoes-item";
-    acoes.append(botaoEditarPagamento, botaoExcluir);
+    acoes.append(botaoEditarPagamento, botaoTags, botaoExcluir);
 
-    item.append(mes, valor, selo, data, acoes);
+    item.append(mes, valor, selo, data);
+    if (pagamento.tags && pagamento.tags.length > 0) {
+        item.append(criarListaChips(pagamento.tags));
+    }
+    item.append(acoes);
     return item;
 }
 
@@ -275,6 +307,23 @@ botaoEditar.addEventListener("click", () => {
     mensagemModal.textContent = "";
     avisoSalvo.textContent = "";
     modalAluno.showModal();
+});
+
+botaoEditarTags.addEventListener("click", () => {
+    if (!aluno) {
+        return;
+    }
+    avisoSalvo.textContent = "";
+    abrirSeletorTags({
+        tipo: "aluno",
+        objetoId: alunoId,
+        titulo: "Tags do aluno",
+        tagsAtuais: aluno.tags ?? [],
+        aoSalvar: (tags) => {
+            aluno.tags = tags;
+            mostrarTags(fichaTags, tags);
+        },
+    });
 });
 
 botaoCancelar.addEventListener("click", () => modalAluno.close());

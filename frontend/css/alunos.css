@@ -326,3 +326,13 @@ dialog select {
     outline: 3px solid var(--destaque);
     outline-offset: 2px;
 }
+
+.pagina-alunos td .tags {
+    max-width: 18rem;
+}
+
+@media (max-width: 40rem) {
+    .pagina-alunos td .tags {
+        justify-content: flex-end;
+    }
+}
