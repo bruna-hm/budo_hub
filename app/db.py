@@ -71,6 +71,11 @@ def criar_tabelas(con):
                         tag_id INTEGER NOT NULL REFERENCES tags(id) ON DELETE CASCADE,
                         PRIMARY KEY (pagamento_id, tag_id)
                     );
+                    CREATE TABLE IF NOT EXISTS notas (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+                        texto TEXT NOT NULL
+                    );
                     """
         
     con.cursor().executescript(tabelas)

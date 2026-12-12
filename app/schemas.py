@@ -131,3 +131,18 @@ class PerfilUpdate(BaseModel):
 class SenhaUpdate(BaseModel):
     senha_atual: str
     nova_senha: str = Field(..., min_length=8, max_length=128)
+    
+class Nota(BaseModel):
+    id: int
+    texto: str
+
+class NotaCreate(BaseModel):
+    texto: str = Field(min_length=1, max_length=140)
+
+class Resumo(BaseModel):
+    ano: int
+    total_alunos: int
+    alunos_ativos: int
+    pagamentos_pendentes: int
+    valor_pendente: int
+    receita_por_mes: list[int]

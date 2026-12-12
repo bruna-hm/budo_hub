@@ -6,6 +6,8 @@ from app.routers import auth as auth_router
 from app.routers import tags as tags_router
 from app.routers import pagamentos as pagamentos_router
 from app.db import connect_db, criar_tabelas
+from app.routers import resumo as resumo_router
+from app.routers import notas as notas_router
 
 con = connect_db()
 try:
@@ -29,3 +31,5 @@ app.include_router(auth_router.router)
 app.include_router(aulas_router.router)
 app.include_router(pagamentos_router.router)
 app.include_router(tags_router.router)
+app.include_router(resumo_router.router)
+app.include_router(notas_router.router)

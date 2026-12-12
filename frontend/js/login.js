@@ -18,7 +18,7 @@ formulario.addEventListener("submit", async (evento) => {
 
         const token = await login(email, senha);
         salvarToken(token);
-        window.location.href = "./alunos.html";
+        window.location.href = "./inicio.html";
     } catch (erro) {
         console.error(erro);
         if (typeof erro.detail === "string") {

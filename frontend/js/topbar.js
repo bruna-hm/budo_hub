@@ -4,12 +4,13 @@ import { buscarPerfil } from "../api/auth.js";
 const NOME_PADRAO = "Controle de aulas";
 
 const MODELO = `
-  <a class="marca" href="./alunos.html">
+  <a class="marca" href="./inicio.html">
     <img class="marca-logo" alt="" hidden>
     <span class="marca-inicial" aria-hidden="true" hidden></span>
     <span class="marca-nome"></span>
   </a>
   <nav aria-label="Principal">
+    <a href="./inicio.html" data-pagina="inicio">Início</a>
     <a href="./alunos.html" data-pagina="alunos">Alunos</a>
     <a href="./aulas.html" data-pagina="aulas">Aulas</a>
     <a href="./tags.html" data-pagina="tags">Tags</a>
@@ -40,6 +41,9 @@ if (tituloPagina) {
 
 function paginaAtual() {
     const arquivo = window.location.pathname.split("/").pop();
+    if (arquivo === "inicio.html") {
+        return "inicio";
+    }
     if (arquivo === "alunos.html" || arquivo === "aluno.html") {
         return "alunos";
     }
