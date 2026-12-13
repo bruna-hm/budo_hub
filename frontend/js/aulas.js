@@ -1,3 +1,4 @@
+import "./topbar.js";
 import {
     listarAulas,
     cadastrarAula,
@@ -5,6 +6,7 @@ import {
     excluirAula,
 } from "../api/aulas.js";
 import { lerToken, apagarToken } from "../api/token.js";
+import { criarListaChips } from "./chips.js";
 
 const ROTULOS_STATUS = {
     agendada: "Agendada",
@@ -18,18 +20,23 @@ const mensagem = document.querySelector("#mensagem");
 const vazio = document.querySelector("#vazio");
 const botaoSair = document.querySelector("#botao-sair");
 const botaoNova = document.querySelector("#botao-nova");
+const campoFiltroMes = document.querySelector("#filtro-mes");
+const campoFiltroDia = document.querySelector("#filtro-dia");
+const botaoLimparFiltros = document.querySelector("#botao-limpar-filtros");
 
 const modal = document.querySelector("#modal-aula");
 const tituloFormulario = document.querySelector("#titulo-formulario");
 const mensagemModal = document.querySelector("#mensagem-modal");
 const formAula = document.querySelector("#form-aula");
 const campoData = document.querySelector("#data");
+const blocoAssunto = document.querySelector("#bloco-assunto");
 const campoAssunto = document.querySelector("#assunto");
 const campoStatus = document.querySelector("#status");
 const botaoSalvar = document.querySelector("#botao-salvar");
 const botaoCancelar = document.querySelector("#botao-cancelar");
 
 let aulaEmEdicao = null;
+let todasAulas = [];
 
 function irParaLogin() {
     window.location.replace("./login.html");
@@ -71,6 +78,14 @@ function montarLinha(aula) {
     celulaStatus.dataset.rotulo = "Status";
     celulaStatus.append(selo);
 
+    const celulaTags = document.createElement("td");
+    celulaTags.dataset.rotulo = "Tags";
+    if (aula.tags && aula.tags.length > 0) {
+        celulaTags.append(criarListaChips(aula.tags));
+    } else {
+        celulaTags.textContent = "—";
+    }
+
     const botaoEditar = document.createElement("button");
     botaoEditar.type = "button";
     botaoEditar.className = "botao-secundario";
@@ -92,7 +107,7 @@ function montarLinha(aula) {
     const celulaAcoes = document.createElement("td");
     celulaAcoes.append(grupoAcoes);
 
-    linha.append(celulaData, celulaStatus, celulaAcoes);
+    linha.append(celulaData, celulaStatus, celulaTags, celulaAcoes);
     return linha;
 }
 
@@ -104,11 +119,28 @@ function mostrarAulas(aulas) {
     }
 }
 
+function aplicarFiltros() {
+    const mes = campoFiltroMes.value;
+    const dia = campoFiltroDia.value;
+
+    const filtradas = todasAulas.filter(
+        (aula) =>
+            (!mes || aula.data.startsWith(mes)) && (!dia || aula.data === dia)
+    );
+
+    vazio.textContent =
+        todasAulas.length === 0
+            ? "Nenhuma aula cadastrada."
+            : "Nenhuma aula encontrada para esse filtro.";
+    mostrarAulas(filtradas);
+}
+
 function iniciarEdicao(aula) {
     aulaEmEdicao = aula;
     campoData.value = aula.data;
-    campoAssunto.value = aula.assunto ?? "";
     campoStatus.value = aula.status;
+    blocoAssunto.hidden = true;
+    campoAssunto.required = false;
     tituloFormulario.textContent = "Editar aula";
     botaoSalvar.textContent = "Salvar";
     mensagemModal.textContent = "";
@@ -118,6 +150,8 @@ function iniciarEdicao(aula) {
 function sairDaEdicao() {
     aulaEmEdicao = null;
     formAula.reset();
+    blocoAssunto.hidden = false;
+    campoAssunto.required = true;
     tituloFormulario.textContent = "Nova aula";
     botaoSalvar.textContent = "Cadastrar";
     mensagemModal.textContent = "";
@@ -142,8 +176,8 @@ async function confirmarExclusao(aula) {
 
 async function carregarAulas() {
     try {
-        const aulas = await listarAulas();
-        mostrarAulas(aulas);
+        todasAulas = await listarAulas();
+        aplicarFiltros();
     } catch (erro) {
         tratarErro(erro, "Não foi possível carregar as aulas.");
     }
@@ -177,16 +211,17 @@ formAula.addEventListener("submit", async (evento) => {
     botaoSalvar.disabled = true;
 
     try {
-        const dados = {
-            data: campoData.value,
-            assunto: campoAssunto.value.trim(),
-            status: campoStatus.value,
-        };
-
         if (aulaEmEdicao) {
-            await editarAula(aulaEmEdicao.id, dados);
+            await editarAula(aulaEmEdicao.id, {
+                data: campoData.value,
+                status: campoStatus.value,
+            });
         } else {
-            await cadastrarAula(dados);
+            await cadastrarAula({
+                data: campoData.value,
+                assunto: campoAssunto.value.trim(),
+                status: campoStatus.value,
+            });
         }
         modal.close();
         await carregarAulas();
@@ -195,6 +230,15 @@ formAula.addEventListener("submit", async (evento) => {
     } finally {
         botaoSalvar.disabled = false;
     }
+});
+
+campoFiltroMes.addEventListener("input", aplicarFiltros);
+campoFiltroDia.addEventListener("input", aplicarFiltros);
+
+botaoLimparFiltros.addEventListener("click", () => {
+    campoFiltroMes.value = "";
+    campoFiltroDia.value = "";
+    aplicarFiltros();
 });
 
 iniciar();

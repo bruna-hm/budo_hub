@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Início</title>
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/inicio.css">
+</head>
+<body class="pagina-inicio">
+  <header>
+    <h1>Início</h1>
+  </header>
+
+  <main>
+    <p id="mensagem" role="alert"></p>
+
+    <section class="boas-vindas" aria-label="Boas-vindas">
+      <h2 id="saudacao">Bem-vindo ao BudoHub</h2>
+      <p id="subtitulo-boas-vindas" class="detalhe"></p>
+      <p id="data-hoje" class="data-hoje"></p>
+    </section>
+
+    <section class="cartoes" aria-label="Resumo">
+      <article class="indicador">
+        <h2>Total de alunos</h2>
+        <p id="valor-total" class="numero">—</p>
+      </article>
+      <article class="indicador">
+        <h2>Alunos ativos</h2>
+        <p id="valor-ativos" class="numero">—</p>
+      </article>
+      <article class="indicador">
+        <h2>Pagamentos pendentes</h2>
+        <p id="valor-pendentes" class="numero">—</p>
+        <p id="detalhe-pendentes" class="detalhe"></p>
+      </article>
+      <article class="indicador">
+        <h2>Receita do mês</h2>
+        <p id="valor-receita" class="numero">—</p>
+        <p id="detalhe-receita" class="detalhe"></p>
+      </article>
+    </section>
+
+    <div class="painel">
+      <section class="caixa" aria-labelledby="titulo-grafico">
+        <div class="cabecalho-caixa">
+          <h2 id="titulo-grafico">Receita mensal</h2>
+          <div class="seletor-ano">
+            <button type="button" id="ano-anterior" class="botao-secundario" aria-label="Ano anterior">&larr;</button>
+            <span id="ano-exibido" aria-live="polite"></span>
+            <button type="button" id="ano-proximo" class="botao-secundario" aria-label="Próximo ano">&rarr;</button>
+          </div>
+        </div>
+
+        <div id="grafico" class="grafico">
+          <div id="dica" class="grafico-dica" hidden>
+            <strong id="dica-mes"></strong>
+            <span id="dica-valor"></span>
+          </div>
+        </div>
+        <p id="total-ano" class="detalhe"></p>
+      </section>
+
+      <aside class="caixa" aria-labelledby="titulo-notas">
+        <h2 id="titulo-notas">Anotações</h2>
+
+        <form id="form-nota">
+          <label for="texto-nota" class="so-leitor">Nova anotação</label>
+          <textarea id="texto-nota" name="texto-nota" rows="3" maxlength="140" placeholder="Escreva uma anotação"></textarea>
+          <div class="rodape-nota">
+            <span id="contador-nota" class="detalhe">0/140</span>
+            <button type="submit" id="botao-adicionar-nota">Adicionar</button>
+          </div>
+          <p id="mensagem-nota" role="alert"></p>
+        </form>
+
+        <ul id="lista-notas" class="lista-notas"></ul>
+        <p id="vazio-notas" class="detalhe" hidden>Nenhuma anotação ainda.</p>
+        <p id="limite-notas" class="detalhe"></p>
+      </aside>
+    </div>
+  </main>
+
+  <script type="module" src="../js/inicio.js"></script>
+</body>
+</html>

@@ -1,10 +1,14 @@
+import "./topbar.js";
 import { buscarAluno, editarAluno } from "../api/alunos.js";
 import {
     listarPagamentos,
     cadastrarPagamento,
+    editarPagamento,
     excluirPagamento,
 } from "../api/pagamentos.js";
 import { lerToken, apagarToken } from "../api/token.js";
+import { criarListaChips, mostrarTags } from "./chips.js";
+import { abrirSeletorTags } from "./seletor-tags.js";
 
 const LIMITE_PAGAMENTOS = 5;
 
@@ -12,15 +16,24 @@ const alunoId = Number(new URLSearchParams(window.location.search).get("id"));
 
 const botaoSair = document.querySelector("#botao-sair");
 const mensagem = document.querySelector("#mensagem");
-const tituloAluno = document.querySelector("#titulo-aluno");
 const seloAluno = document.querySelector("#selo-aluno");
 
+const fichaNome = document.querySelector("#ficha-nome");
+const fichaContato = document.querySelector("#ficha-contato");
+const fichaObservacao = document.querySelector("#ficha-observacao");
+const fichaTags = document.querySelector("#ficha-tags");
+const botaoEditar = document.querySelector("#botao-editar");
+const botaoEditarTags = document.querySelector("#botao-editar-tags");
+const avisoSalvo = document.querySelector("#aviso-salvo");
+
+const modalAluno = document.querySelector("#modal-aluno");
 const formAluno = document.querySelector("#form-aluno");
+const mensagemModal = document.querySelector("#mensagem-modal");
 const campoNome = document.querySelector("#nome");
 const campoContato = document.querySelector("#contato");
 const campoObservacao = document.querySelector("#observacao");
 const botaoSalvar = document.querySelector("#botao-salvar");
-const avisoSalvo = document.querySelector("#aviso-salvo");
+const botaoCancelar = document.querySelector("#botao-cancelar");
 
 const botaoNovoPagamento = document.querySelector("#botao-novo-pagamento");
 const campoFiltroMes = document.querySelector("#filtro-mes");
@@ -39,7 +52,18 @@ const campoStatusPagamento = document.querySelector("#status-pagamento");
 const botaoSalvarPagamento = document.querySelector("#botao-salvar-pagamento");
 const botaoCancelarPagamento = document.querySelector("#botao-cancelar-pagamento");
 
+const modalEdicao = document.querySelector("#modal-editar-pagamento");
+const formEdicao = document.querySelector("#form-editar-pagamento");
+const mensagemEdicao = document.querySelector("#mensagem-editar-pagamento");
+const resumoEdicao = document.querySelector("#resumo-edicao");
+const campoEditarStatus = document.querySelector("#editar-status");
+const campoEditarData = document.querySelector("#editar-data");
+const botaoSalvarEdicao = document.querySelector("#botao-salvar-edicao");
+const botaoCancelarEdicao = document.querySelector("#botao-cancelar-edicao");
+
+let aluno = null;
 let pagamentos = [];
+let pagamentoEmEdicao = null;
 
 function irParaLogin() {
     window.location.replace("./login.html");
@@ -86,15 +110,41 @@ function converterParaCentavos(texto) {
     return Number(reais) * 100 + Number(centavos.padEnd(2, "0"));
 }
 
-function preencherAluno(aluno) {
-    tituloAluno.textContent = aluno.nome;
-    document.title = `Aluno: ${aluno.nome}`;
+function hoje() {
+    const agora = new Date();
+    const mes = String(agora.getMonth() + 1).padStart(2, "0");
+    const dia = String(agora.getDate()).padStart(2, "0");
+    return `${agora.getFullYear()}-${mes}-${dia}`;
+}
+
+function mostrarCampo(elemento, valor) {
+    elemento.textContent = valor || "—";
+    elemento.classList.toggle("vazio", !valor);
+}
+
+function preencherAluno(dados) {
+    aluno = dados;
+    document.title = `Aluno: ${dados.nome}`;
     seloAluno.hidden = false;
-    seloAluno.className = aluno.ativo ? "situacao ativo" : "situacao";
-    seloAluno.textContent = aluno.ativo ? "Ativo" : "Inativo";
-    campoNome.value = aluno.nome;
-    campoContato.value = aluno.contato ?? "";
-    campoObservacao.value = aluno.observacao ?? "";
+    seloAluno.className = dados.ativo ? "situacao ativo" : "situacao";
+    seloAluno.textContent = dados.ativo ? "Ativo" : "Inativo";
+    mostrarCampo(fichaNome, dados.nome);
+    mostrarCampo(fichaContato, dados.contato);
+    mostrarCampo(fichaObservacao, dados.observacao);
+    mostrarTags(fichaTags, dados.tags, "");
+}
+
+function abrirTagsPagamento(pagamento) {
+    abrirSeletorTags({
+        tipo: "pagamento",
+        objetoId: pagamento.id,
+        titulo: `Tags do pagamento de ${formatarMes(pagamento.mes_referencia)}`,
+        tagsAtuais: pagamento.tags ?? [],
+        aoSalvar: (tags) => {
+            pagamento.tags = tags;
+            mostrarPagamentos();
+        },
+    });
 }
 
 function montarItem(pagamento) {
@@ -117,6 +167,28 @@ function montarItem(pagamento) {
         ? `Pago em ${formatarData(pagamento.data_pagamento)}`
         : "Sem data de pagamento";
 
+    const botaoEditarPagamento = document.createElement("button");
+    botaoEditarPagamento.type = "button";
+    botaoEditarPagamento.className = "botao-secundario";
+    botaoEditarPagamento.textContent = "Editar";
+    botaoEditarPagamento.setAttribute(
+        "aria-label",
+        `Editar o pagamento de ${formatarMes(pagamento.mes_referencia)}`
+    );
+    botaoEditarPagamento.addEventListener("click", () =>
+        abrirEdicaoPagamento(pagamento)
+    );
+
+    const botaoTags = document.createElement("button");
+    botaoTags.type = "button";
+    botaoTags.className = "botao-secundario";
+    botaoTags.textContent = "Tags";
+    botaoTags.setAttribute(
+        "aria-label",
+        `Tags do pagamento de ${formatarMes(pagamento.mes_referencia)}`
+    );
+    botaoTags.addEventListener("click", () => abrirTagsPagamento(pagamento));
+
     const botaoExcluir = document.createElement("button");
     botaoExcluir.type = "button";
     botaoExcluir.className = "botao-excluir";
@@ -127,7 +199,15 @@ function montarItem(pagamento) {
     );
     botaoExcluir.addEventListener("click", () => confirmarExclusao(pagamento));
 
-    item.append(mes, valor, selo, data, botaoExcluir);
+    const acoes = document.createElement("div");
+    acoes.className = "acoes-item";
+    acoes.append(botaoEditarPagamento, botaoTags, botaoExcluir);
+
+    item.append(mes, valor, selo, data);
+    if (pagamento.tags && pagamento.tags.length > 0) {
+        item.append(criarListaChips(pagamento.tags));
+    }
+    item.append(acoes);
     return item;
 }
 
@@ -157,6 +237,15 @@ function mostrarPagamentos() {
             : "";
 }
 
+function abrirEdicaoPagamento(pagamento) {
+    pagamentoEmEdicao = pagamento;
+    resumoEdicao.textContent = `${formatarMes(pagamento.mes_referencia)} · ${formatarValor(pagamento.valor)}`;
+    campoEditarStatus.value = pagamento.status;
+    campoEditarData.value = pagamento.data_pagamento ?? "";
+    mensagemEdicao.textContent = "";
+    modalEdicao.showModal();
+}
+
 async function confirmarExclusao(pagamento) {
     const confirmado = window.confirm(
         `Excluir o pagamento de ${formatarMes(pagamento.mes_referencia)} (${formatarValor(pagamento.valor)})?`
@@ -176,8 +265,7 @@ async function confirmarExclusao(pagamento) {
 
 async function carregarAluno() {
     try {
-        const aluno = await buscarAluno(alunoId);
-        preencherAluno(aluno);
+        preencherAluno(await buscarAluno(alunoId));
     } catch (erro) {
         tratarErro(erro, "Não foi possível carregar o aluno.");
     }
@@ -209,10 +297,40 @@ botaoSair.addEventListener("click", () => {
     irParaLogin();
 });
 
+botaoEditar.addEventListener("click", () => {
+    if (!aluno) {
+        return;
+    }
+    campoNome.value = aluno.nome;
+    campoContato.value = aluno.contato ?? "";
+    campoObservacao.value = aluno.observacao ?? "";
+    mensagemModal.textContent = "";
+    avisoSalvo.textContent = "";
+    modalAluno.showModal();
+});
+
+botaoEditarTags.addEventListener("click", () => {
+    if (!aluno) {
+        return;
+    }
+    avisoSalvo.textContent = "";
+    abrirSeletorTags({
+        tipo: "aluno",
+        objetoId: alunoId,
+        titulo: "Tags do aluno",
+        tagsAtuais: aluno.tags ?? [],
+        aoSalvar: (tags) => {
+            aluno.tags = tags;
+            mostrarTags(fichaTags, tags, "");
+        },
+    });
+});
+
+botaoCancelar.addEventListener("click", () => modalAluno.close());
+
 formAluno.addEventListener("submit", async (evento) => {
     evento.preventDefault();
-    mensagem.textContent = "";
-    avisoSalvo.textContent = "";
+    mensagemModal.textContent = "";
     botaoSalvar.disabled = true;
 
     try {
@@ -221,10 +339,11 @@ formAluno.addEventListener("submit", async (evento) => {
             contato: campoContato.value.trim() || null,
             observacao: campoObservacao.value.trim() || null,
         });
+        modalAluno.close();
         await carregarAluno();
         avisoSalvo.textContent = "Aluno salvo.";
     } catch (erro) {
-        tratarErro(erro, "Não foi possível salvar o aluno.");
+        tratarErro(erro, "Não foi possível salvar o aluno.", mensagemModal);
     } finally {
         botaoSalvar.disabled = false;
     }
@@ -270,6 +389,39 @@ formPagamento.addEventListener("submit", async (evento) => {
         tratarErro(erro, "Não foi possível cadastrar o pagamento.", mensagemPagamento);
     } finally {
         botaoSalvarPagamento.disabled = false;
+    }
+});
+
+campoEditarStatus.addEventListener("change", () => {
+    if (campoEditarStatus.value === "pago" && !campoEditarData.value) {
+        campoEditarData.value = hoje();
+    }
+    if (campoEditarStatus.value === "pendente") {
+        campoEditarData.value = "";
+    }
+});
+
+botaoCancelarEdicao.addEventListener("click", () => modalEdicao.close());
+
+formEdicao.addEventListener("submit", async (evento) => {
+    evento.preventDefault();
+    mensagemEdicao.textContent = "";
+    if (!pagamentoEmEdicao) {
+        return;
+    }
+
+    botaoSalvarEdicao.disabled = true;
+    try {
+        await editarPagamento(pagamentoEmEdicao.id, {
+            status: campoEditarStatus.value,
+            data_pagamento: campoEditarData.value || null,
+        });
+        modalEdicao.close();
+        await carregarPagamentos();
+    } catch (erro) {
+        tratarErro(erro, "Não foi possível salvar o pagamento.", mensagemEdicao);
+    } finally {
+        botaoSalvarEdicao.disabled = false;
     }
 });
 

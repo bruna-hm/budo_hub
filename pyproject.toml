@@ -1,7 +1,7 @@
 [project]
-name = "sistemamozi"
+name = "budohub"
 version = "0.1.0"
-description = "Add your description here"
+description = "Sistema de gestão para academias de artes marciais"
 readme = "README.md"
 authors = [
     { name = "Bruna", email = "brunaahm@gmail.com" }
@@ -9,13 +9,18 @@ authors = [
 requires-python = ">=3.14"
 dependencies = [
     "fastapi[standard]>=0.160.0",
+    "opentelemetry-api>=1.45.2",
     "pwdlib[argon2]>=0.3.1",
     "pyjwt>=2.15.1",
+    "sqlparse>=0.6.1",
 ]
 
 [project.scripts]
-sistemamozi = "sistemamozi:main"
+budohub = "budo_hub:main"
 
 [build-system]
 requires = ["uv_build>=0.13.5,<0.14.0"]
 build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "budo_hub"
