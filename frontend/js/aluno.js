@@ -131,7 +131,7 @@ function preencherAluno(dados) {
     mostrarCampo(fichaNome, dados.nome);
     mostrarCampo(fichaContato, dados.contato);
     mostrarCampo(fichaObservacao, dados.observacao);
-    mostrarTags(fichaTags, dados.tags);
+    mostrarTags(fichaTags, dados.tags, "");
 }
 
 function abrirTagsPagamento(pagamento) {
@@ -321,7 +321,7 @@ botaoEditarTags.addEventListener("click", () => {
         tagsAtuais: aluno.tags ?? [],
         aoSalvar: (tags) => {
             aluno.tags = tags;
-            mostrarTags(fichaTags, tags);
+            mostrarTags(fichaTags, tags, "");
         },
     });
 });

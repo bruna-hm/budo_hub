@@ -240,3 +240,23 @@ dialog textarea {
     flex-wrap: wrap;
     gap: 0.5rem;
 }
+
+.cabecalho-pagina {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.9rem;
+    margin-bottom: 1.25rem;
+}
+
+.cabecalho-pagina .titulo-pagina {
+    margin: 0;
+}
+
+.texto-longo {
+    min-height: 5rem;
+    padding: 0.75rem 0.9rem;
+    background: var(--fundo);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+}

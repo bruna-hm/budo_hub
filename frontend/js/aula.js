@@ -113,7 +113,7 @@ function preencherAula(dados) {
     fichaAssunto.textContent = dados.assunto || "—";
     fichaAssunto.classList.toggle("vazio", !dados.assunto);
 
-    mostrarTags(fichaTags, dados.tags);
+    mostrarTags(fichaTags, dados.tags, "");
     mostrarAlunos();
 }
 
@@ -212,7 +212,7 @@ botaoEditarTags.addEventListener("click", () => {
         tagsAtuais: aula.tags ?? [],
         aoSalvar: (tags) => {
             aula.tags = tags;
-            mostrarTags(fichaTags, tags);
+            mostrarTags(fichaTags, tags, "");
         },
     });
 });

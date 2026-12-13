@@ -253,3 +253,20 @@ dialog select {
 #mensagem-categoria:empty {
     display: none;
 }
+
+details.grupo-tags {
+    margin-bottom: 0.75rem;
+}
+
+details.grupo-tags .nome-grupo {
+    font-size: 1.05rem;
+}
+
+details.grupo-tags .seletor-grupo-corpo {
+    gap: 0.9rem;
+    padding: 0.9rem;
+}
+
+details.grupo-tags .acoes-grupo {
+    margin-left: auto;
+}

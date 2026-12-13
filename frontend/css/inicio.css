@@ -258,3 +258,23 @@
         grid-template-columns: 1fr;
     }
 }
+
+.boas-vindas {
+    margin-bottom: 1.25rem;
+}
+
+.boas-vindas h2 {
+    margin: 0 0 0.2rem;
+    font-size: 1.4rem;
+}
+
+.boas-vindas .detalhe {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.data-hoje {
+    margin: 0.4rem 0 0;
+    color: var(--texto-suave);
+    font-size: 0.9rem;
+}

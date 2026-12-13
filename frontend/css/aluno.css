@@ -309,3 +309,18 @@ dialog textarea {
 .lista-pagamentos .tags {
   width: 100%;
 }
+
+.linha-nome {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.8rem;
+}
+
+.texto-longo {
+  min-height: 5rem;
+  padding: 0.75rem 0.9rem;
+  background: var(--fundo);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+}

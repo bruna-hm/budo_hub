@@ -24,11 +24,11 @@ export function criarListaChips(tags) {
     return caixa;
 }
 
-export function mostrarTags(elemento, tags) {
+export function mostrarTags(elemento, tags, textoVazio = "—") {
     elemento.replaceChildren();
     if (!tags || tags.length === 0) {
-        elemento.textContent = "—";
-        elemento.classList.add("vazio");
+        elemento.textContent = textoVazio;
+        elemento.classList.toggle("vazio", textoVazio !== "");
         return;
     }
     elemento.classList.remove("vazio");

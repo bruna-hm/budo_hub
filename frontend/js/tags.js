@@ -56,6 +56,7 @@ let tags = [];
 let categorias = [];
 let tagEmEdicao = null;
 let categoriaEmEdicao = null;
+let categoriaAberta = null;
 
 function irParaLogin() {
     window.location.replace("./login.html");
@@ -162,63 +163,100 @@ function montarCartao(tag) {
     return item;
 }
 
-function montarGrupo(titulo, tagsDoGrupo, categoria) {
-    const secao = document.createElement("section");
-    secao.className = "grupo-tags";
-
-    if (titulo) {
-        secao.setAttribute("aria-label", titulo);
-
-        const cabecalho = document.createElement("div");
-        cabecalho.className = "cabecalho-grupo";
-
-        const nome = document.createElement("h2");
-        nome.textContent = titulo;
-
-        const contador = document.createElement("span");
-        contador.className = "contador-grupo";
-        contador.textContent = `${tagsDoGrupo.length} ${tagsDoGrupo.length === 1 ? "tag" : "tags"}`;
-
-        cabecalho.append(nome, contador);
-
-        if (categoria) {
-            const botaoRenomear = document.createElement("button");
-            botaoRenomear.type = "button";
-            botaoRenomear.className = "botao-secundario";
-            botaoRenomear.textContent = "Renomear";
-            botaoRenomear.setAttribute("aria-label", `Renomear a categoria ${categoria.nome}`);
-            botaoRenomear.addEventListener("click", () => abrirRenomearCategoria(categoria));
-
-            const botaoExcluirCategoria = document.createElement("button");
-            botaoExcluirCategoria.type = "button";
-            botaoExcluirCategoria.className = "botao-excluir";
-            botaoExcluirCategoria.textContent = "Excluir categoria";
-            botaoExcluirCategoria.setAttribute("aria-label", `Excluir a categoria ${categoria.nome}`);
-            botaoExcluirCategoria.addEventListener("click", () => confirmarExclusaoCategoria(categoria));
-
-            const acoes = document.createElement("div");
-            acoes.className = "acoes-grupo";
-            acoes.append(botaoRenomear, botaoExcluirCategoria);
-            cabecalho.append(acoes);
-        }
-
-        secao.append(cabecalho);
-    }
-
+function montarLista(tagsDoGrupo) {
     if (tagsDoGrupo.length === 0) {
         const aviso = document.createElement("p");
         aviso.className = "grupo-vazio";
         aviso.textContent = "Nenhuma tag nesta categoria.";
-        secao.append(aviso);
-    } else {
-        const lista = document.createElement("ul");
-        lista.className = "lista-tags";
-        for (const tag of tagsDoGrupo) {
-            lista.append(montarCartao(tag));
+        return aviso;
+    }
+    const lista = document.createElement("ul");
+    lista.className = "lista-tags";
+    for (const tag of tagsDoGrupo) {
+        lista.append(montarCartao(tag));
+    }
+    return lista;
+}
+
+function textoContador(total) {
+    return `${total} ${total === 1 ? "tag" : "tags"}`;
+}
+
+function montarCategoria(categoria, tagsDoGrupo) {
+    const detalhes = document.createElement("details");
+    detalhes.className = "grupo-tags seletor-grupo";
+
+    const resumo = document.createElement("summary");
+    const nome = document.createElement("span");
+    nome.className = "nome-grupo";
+    nome.textContent = categoria.nome;
+    const contador = document.createElement("span");
+    contador.className = "contador-grupo";
+    contador.textContent = textoContador(tagsDoGrupo.length);
+    resumo.append(nome, contador);
+
+    const botaoRenomear = document.createElement("button");
+    botaoRenomear.type = "button";
+    botaoRenomear.className = "botao-secundario";
+    botaoRenomear.textContent = "Renomear";
+    botaoRenomear.setAttribute("aria-label", `Renomear a categoria ${categoria.nome}`);
+    botaoRenomear.addEventListener("click", () => abrirRenomearCategoria(categoria));
+
+    const botaoExcluirCategoria = document.createElement("button");
+    botaoExcluirCategoria.type = "button";
+    botaoExcluirCategoria.className = "botao-excluir";
+    botaoExcluirCategoria.textContent = "Excluir categoria";
+    botaoExcluirCategoria.setAttribute("aria-label", `Excluir a categoria ${categoria.nome}`);
+    botaoExcluirCategoria.addEventListener("click", () => confirmarExclusaoCategoria(categoria));
+
+    const acoes = document.createElement("div");
+    acoes.className = "acoes-grupo";
+    acoes.append(botaoRenomear, botaoExcluirCategoria);
+
+    const corpo = document.createElement("div");
+    corpo.className = "seletor-grupo-corpo";
+    corpo.append(acoes, montarLista(tagsDoGrupo));
+
+    detalhes.open = categoria.id === categoriaAberta;
+    detalhes.addEventListener("toggle", () => {
+        if (detalhes.open) {
+            categoriaAberta = categoria.id;
+            for (const outro of grupos.querySelectorAll("details.grupo-tags")) {
+                if (outro !== detalhes) {
+                    outro.open = false;
+                }
+            }
+        } else if (categoriaAberta === categoria.id) {
+            categoriaAberta = null;
         }
-        secao.append(lista);
+    });
+
+    detalhes.append(resumo, corpo);
+    return detalhes;
+}
+
+function montarSemCategoria(tagsDoGrupo, comTitulo) {
+    const secao = document.createElement("section");
+    secao.className = "grupo-tags";
+
+    if (comTitulo) {
+        secao.setAttribute("aria-label", "Sem categoria");
+
+        const cabecalho = document.createElement("div");
+        cabecalho.className = "cabecalho-grupo";
+
+        const titulo = document.createElement("h2");
+        titulo.textContent = "Sem categoria";
+
+        const contador = document.createElement("span");
+        contador.className = "contador-grupo";
+        contador.textContent = textoContador(tagsDoGrupo.length);
+
+        cabecalho.append(titulo, contador);
+        secao.append(cabecalho);
     }
 
+    secao.append(montarLista(tagsDoGrupo));
     return secao;
 }
 
@@ -228,13 +266,12 @@ function mostrar() {
 
     for (const categoria of categorias) {
         const doGrupo = tags.filter((tag) => tag.categoria_id === categoria.id);
-        grupos.append(montarGrupo(categoria.nome, doGrupo, categoria));
+        grupos.append(montarCategoria(categoria, doGrupo));
     }
 
     const semCategoria = tags.filter((tag) => tag.categoria_id == null);
     if (semCategoria.length > 0) {
-        const titulo = categorias.length > 0 ? "Sem categoria" : null;
-        grupos.append(montarGrupo(titulo, semCategoria, null));
+        grupos.append(montarSemCategoria(semCategoria, categorias.length > 0));
     }
 }
 

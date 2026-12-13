@@ -2,6 +2,7 @@ import "./topbar.js";
 import { buscarResumo } from "../api/resumo.js";
 import { listarNotas, criarNota, excluirNota } from "../api/notas.js";
 import { lerToken, apagarToken } from "../api/token.js";
+import { buscarPerfil } from "../api/auth.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const LIMITE_NOTAS = 4;
@@ -52,8 +53,11 @@ const mensagemNota = document.querySelector("#mensagem-nota");
 const listaNotas = document.querySelector("#lista-notas");
 const vazioNotas = document.querySelector("#vazio-notas");
 const limiteNotas = document.querySelector("#limite-notas");
-
+const saudacao = document.querySelector("#saudacao");
+const subtituloBoasVindas = document.querySelector("#subtitulo-boas-vindas");
+const dataHoje = document.querySelector("#data-hoje");
 const cacheAnos = new Map();
+
 let anoExibido = anoReal;
 let receitaExibida = new Array(12).fill(0);
 let notas = [];
@@ -62,6 +66,27 @@ let limparAtivo = () => { };
 function irParaLogin() {
     window.location.replace("./login.html");
 }
+
+function formatarDataHoje() {
+    const texto = new Intl.DateTimeFormat("pt-BR", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+    }).format(new Date());
+    return texto.charAt(0).toUpperCase() + texto.slice(1);
+}
+
+function mostrarBoasVindas(perfil) {
+    saudacao.textContent = perfil.nome
+        ? `Bem-vindo ao BudoHub, ${perfil.nome}.`
+        : "Bem-vindo ao BudoHub.";
+    subtituloBoasVindas.textContent = perfil.nome_exibicao
+        ? `Você está no overview da ${perfil.nome_exibicao}.`
+        : "Você está no overview.";
+}
+
+dataHoje.textContent = formatarDataHoje();
 
 function tratarErro(erro, textoPadrao, alvo = mensagem) {
     if (erro.status === 401) {
@@ -333,6 +358,7 @@ async function iniciar() {
     try {
         const resumo = await obterAno(anoReal);
         mostrarCartoes(resumo);
+        mostrarBoasVindas(await buscarPerfil());
         await mostrarAno(anoReal);
         await carregarNotas();
     } catch (erro) {

@@ -102,4 +102,9 @@ async function carregar() {
     }
 }
 
+const rodape = document.createElement("footer");
+rodape.className = "rodape-pagina";
+rodape.textContent = "Budo Hub 2026";
+document.body.append(rodape);
+
 carregar();

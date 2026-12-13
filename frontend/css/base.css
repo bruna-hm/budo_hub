@@ -420,3 +420,27 @@ dialog.seletor-tags::backdrop {
     padding: 0.6rem;
     border-top: 1px solid var(--borda);
 }
+
+:root {
+    color-scheme: light dark;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+body>main {
+    flex: 1;
+    width: 100%;
+}
+
+.rodape-pagina {
+    margin-top: auto;
+    padding: 1rem;
+    border-top: 1px solid var(--borda);
+    color: var(--texto-suave);
+    font-size: 0.85rem;
+    text-align: center;
+}
