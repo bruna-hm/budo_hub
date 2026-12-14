@@ -1,4 +1,5 @@
 __pycache__/
 .env
 migrar_perfil.py
+resettables.py
 bancodedados.db
