@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Criar conta – BudoHub</title>
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/login.css">
+</head>
+<body class="pagina-login">
+  <main>
+    <div class="marca-login">
+      <img class="logo-marca" src="../img/logo.png" alt="" width="96" height="96">
+      <h1>BudoHub</h1>
+      <p class="slogan">Crie a sua conta</p>
+    </div>
+
+    <form id="form-cadastro">
+      <p id="mensagem" role="alert"></p>
+
+      <label for="email">E-mail</label>
+      <input id="email" name="email" type="email" autocomplete="username" required>
+
+      <label for="senha">Senha (8 a 128 caracteres)</label>
+      <input id="senha" name="senha" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+
+      <label for="confirmacao">Confirmar senha</label>
+      <input id="confirmacao" name="confirmacao" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+
+      <button type="submit">Criar conta</button>
+    </form>
+
+    <div id="bloco-google" class="bloco-social" hidden>
+      <p class="divisor"><span>ou</span></p>
+      <div id="botao-google"></div>
+    </div>
+
+    <p class="chamada">Já tem uma conta?</p>
+    <a class="botao-link" href="./login.html">Entrar</a>
+  </main>
+
+  <script type="module" src="../js/cadastro.js"></script>
+</body>
+</html>

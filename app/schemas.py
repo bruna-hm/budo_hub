@@ -146,3 +146,13 @@ class Resumo(BaseModel):
     pagamentos_pendentes: int
     valor_pendente: int
     receita_por_mes: list[int]
+    
+class GoogleLogin(BaseModel):
+    credential: str
+    
+class EsqueciSenha(BaseModel):
+    email: EmailStr
+
+class RedefinirSenha(BaseModel):
+    token: str = Field(min_length=20, max_length=200)
+    nova_senha: str = Field(..., min_length=8, max_length=128)

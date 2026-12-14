@@ -76,6 +76,14 @@ def criar_tabelas(con):
                         usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
                         texto TEXT NOT NULL
                     );
+                    CREATE TABLE IF NOT EXISTS redefinicoes_senha (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+                        token_hash TEXT NOT NULL UNIQUE,
+                        criado_em INTEGER NOT NULL,
+                        expira_em INTEGER NOT NULL,
+                        usado INTEGER NOT NULL DEFAULT 0
+                    );
                     """
         
     con.cursor().executescript(tabelas)

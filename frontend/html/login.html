@@ -3,13 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Login</title>
+  <title>Entrar – BudoHub</title>
   <link rel="stylesheet" href="../css/base.css">
   <link rel="stylesheet" href="../css/login.css">
 </head>
 <body class="pagina-login">
   <main>
-    <h1>Entrar</h1>
+    <div class="marca-login">
+      <img class="logo-marca" src="../img/logo.png" alt="" width="96" height="96">
+      <h1>Budo Hub</h1>
+      <p class="slogan">Controle de aulas, alunos e pagamentos</p>
+    </div>
+
     <form id="form-login">
       <p id="mensagem" role="alert"></p>
 
@@ -19,9 +24,20 @@
       <label for="senha">Senha</label>
       <input id="senha" name="senha" type="password" autocomplete="current-password" required>
 
+      <a class="link-esqueci" href="./esqueci-senha.html">Esqueci minha senha</a>
+
       <button type="submit">Entrar</button>
     </form>
+
+    <div id="bloco-google" class="bloco-social" hidden>
+      <p class="divisor"><span>ou</span></p>
+      <div id="botao-google"></div>
+    </div>
+
+    <p class="chamada">Ainda não tem conta?</p>
+    <a class="botao-link" href="./cadastro.html">Criar conta</a>
   </main>
+
   <script type="module" src="../js/login.js"></script>
 </body>
 </html>

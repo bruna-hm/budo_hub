@@ -1,11 +1,20 @@
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.security import OAuth2PasswordRequestForm
-from app.schemas import Usuario, UsuarioCreate, UsuarioToken, PerfilUpdate, SenhaUpdate
+from app.schemas import Usuario, UsuarioCreate, UsuarioToken, PerfilUpdate, SenhaUpdate, GoogleLogin, EsqueciSenha, RedefinirSenha
 from app.dados import usuarios as usuarios_dados
-from app.seguranca import gerar_hash, gerar_token, verificar_senha
+from app.seguranca import gerar_hash, gerar_token, verificar_senha, validar_token_google, gerar_token_redefinicao, hash_token
 from app.dependencias import usuario_atual
+import secrets
+import os
+from fastapi import BackgroundTasks
+from app.dados import redefinicoes as redefinicoes_dados
+from app.envio_email import enviar_email
 
 router = APIRouter(prefix="/auth", tags=["auth"])
+FRONTEND_URL = os.environ.get("FRONTEND_URL", "http://localhost:5500")
+VALIDADE_REDEFINICAO = 30 * 60
+INTERVALO_ENTRE_PEDIDOS = 60
+
 
 def tupla_perfil(perfil):
     return Usuario(
@@ -68,4 +77,61 @@ def trocar_senha(dados: SenhaUpdate, usuario = Depends(usuario_atual)):
     if dados.nova_senha == dados.senha_atual:
         raise HTTPException(status_code=400, detail="A nova senha deve ser diferente da atual")
     usuarios_dados.atualizar_senha(usuario[0], gerar_hash(dados.nova_senha))
+    return None
+
+@router.post("/google", response_model=UsuarioToken)
+def login_google(corpo: GoogleLogin):
+    try:
+        info = validar_token_google(corpo.credential)
+    except RuntimeError as e:
+        raise HTTPException(status_code=503, detail=str(e))
+    except ValueError as e:
+        raise HTTPException(status_code=401, detail=str(e))
+
+    email = (info.get("email") or "").strip().lower()
+    if not email or not info.get("email_verified"):
+        raise HTTPException(status_code=401, detail="O e-mail do Google não está verificado.")
+
+    usuario = usuarios_dados.buscar_usuario_por_email(email)
+    if usuario is None:
+        senha_aleatoria = gerar_hash(secrets.token_urlsafe(32))
+        try:
+            usuario_id = usuarios_dados.cadastrar_usuario(email, senha_aleatoria)
+        except ValueError as e:
+            raise HTTPException(status_code=409, detail=str(e))
+        if info.get("given_name"):
+            usuarios_dados.editar_nome(usuario_id, info["given_name"][:60])
+        if info.get("family_name"):
+            usuarios_dados.editar_sobrenome(usuario_id, info["family_name"][:80])
+    else:
+        usuario_id = usuario[0]
+
+    return UsuarioToken(access_token=gerar_token({"sub": str(usuario_id)}))
+
+@router.post("/esqueci-senha", status_code=202)
+def esqueci_senha(corpo: EsqueciSenha, tarefas: BackgroundTasks):
+    email = corpo.email.strip().lower()
+    usuario = usuarios_dados.buscar_usuario_por_email(email)
+
+    if usuario is not None and not redefinicoes_dados.pedido_recente(usuario[0], INTERVALO_ENTRE_PEDIDOS):
+        token, token_hash = gerar_token_redefinicao()
+        redefinicoes_dados.criar_redefinicao(usuario[0], token_hash, VALIDADE_REDEFINICAO)
+        link = f"{FRONTEND_URL}/html/redefinir-senha.html#token={token}"
+        texto = (
+            "Olá,\n\n"
+            "Recebemos um pedido para redefinir a senha da sua conta no BudoHub.\n"
+            "Para criar uma nova senha, abra o link abaixo (ele vale por 30 minutos):\n\n"
+            f"{link}\n\n"
+            "Se você não fez esse pedido, ignore esta mensagem: sua senha continua a mesma.\n"
+        )
+        tarefas.add_task(enviar_email, email, "Redefinição de senha - BudoHub", texto)
+
+    return {"mensagem": "Se esse e-mail estiver cadastrado, enviaremos as instruções para redefinir a senha."}
+
+@router.post("/redefinir-senha", status_code=204)
+def redefinir_senha(corpo: RedefinirSenha):
+    redefinicao = redefinicoes_dados.buscar_redefinicao_valida(hash_token(corpo.token))
+    if redefinicao is None:
+        raise HTTPException(status_code=400, detail="Link inválido ou expirado. Peça um novo link.")
+    redefinicoes_dados.consumir_redefinicao(redefinicao[1], gerar_hash(corpo.nova_senha))
     return None

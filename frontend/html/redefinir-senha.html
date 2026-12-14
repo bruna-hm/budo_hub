@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nova senha – BudoHub</title>
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/login.css">
+</head>
+<body class="pagina-login">
+  <main>
+    <div class="marca-login">
+      <img class="logo-marca" src="../img/logo.png" alt="" width="96" height="96">
+      <h1>BudoHub</h1>
+      <p class="slogan">Criar uma nova senha</p>
+    </div>
+
+    <form id="form-redefinir">
+      <p id="mensagem" role="alert"></p>
+      <p id="aviso" role="status"></p>
+
+      <label for="nova-senha">Nova senha (8 a 128 caracteres)</label>
+      <input id="nova-senha" name="nova-senha" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+
+      <label for="confirmacao">Confirmar nova senha</label>
+      <input id="confirmacao" name="confirmacao" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+
+      <button type="submit">Salvar nova senha</button>
+    </form>
+
+    <p class="chamada">Não conseguiu?</p>
+    <a class="botao-link" href="./esqueci-senha.html">Pedir um novo link</a>
+  </main>
+
+  <script type="module" src="../js/redefinir-senha.js"></script>
+</body>
+</html>
