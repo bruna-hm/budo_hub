@@ -4,7 +4,8 @@ import jwt
 import hashlib
 import secrets
 from jwt.exceptions import InvalidTokenError
-from pwdlib import PasswordHashfrom google.oauth2 import id_token
+from pwdlib import PasswordHash
+from google.oauth2 import id_token
 from google.auth.transport import requests as google_requests
 from google.auth.exceptions import GoogleAuthError
 
