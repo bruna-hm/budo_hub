@@ -3,6 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#121918">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
   <title>Entrar – BudoHub</title>
   <link rel="stylesheet" href="../css/base.css">
   <link rel="stylesheet" href="../css/login.css">
@@ -11,7 +14,7 @@
   <main>
     <div class="marca-login">
       <img class="logo-marca" src="../img/logo.png" alt="" width="96" height="96">
-      <h1>Budo Hub</h1>
+      <h1>BudoHub</h1>
       <p class="slogan">Controle de aulas, alunos e pagamentos</p>
     </div>
 
@@ -35,8 +38,29 @@
     </div>
 
     <p class="chamada">Ainda não tem conta?</p>
-    <a class="botao-link" href="./cadastro.html">Criar conta</a>
+    <button type="button" id="botao-criar-conta" class="botao-link">Criar conta</button>
   </main>
+
+  <dialog id="modal-cadastro" aria-labelledby="titulo-cadastro">
+    <h2 id="titulo-cadastro">Criar conta</h2>
+    <form id="form-cadastro">
+      <p id="mensagem-cadastro" role="alert"></p>
+
+      <label for="cadastro-email">E-mail</label>
+      <input id="cadastro-email" name="cadastro-email" type="email" autocomplete="username" required>
+
+      <label for="cadastro-senha">Senha (8 a 128 caracteres)</label>
+      <input id="cadastro-senha" name="cadastro-senha" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+
+      <label for="cadastro-confirmacao">Confirmar senha</label>
+      <input id="cadastro-confirmacao" name="cadastro-confirmacao" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+
+      <div class="modal-botoes">
+        <button type="button" id="botao-cancelar-cadastro" class="botao-secundario">Cancelar</button>
+        <button type="submit" id="botao-criar">Criar conta</button>
+      </div>
+    </form>
+  </dialog>
 
   <script type="module" src="../js/login.js"></script>
 </body>

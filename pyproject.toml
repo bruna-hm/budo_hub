@@ -26,3 +26,8 @@ build-backend = "uv_build"
 
 [tool.uv.build-backend]
 module-name = "budo_hub"
+
+[dependency-groups]
+dev = [
+    "pillow>=13.0.0",
+]

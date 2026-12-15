@@ -1,5 +1,6 @@
 import { lerToken } from "../api/token.js";
 import { buscarPerfil } from "../api/auth.js";
+import "./pwa.js";
 
 const NOME_PADRAO = "Controle de aulas";
 

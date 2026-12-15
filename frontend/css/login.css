@@ -121,3 +121,67 @@
     outline: 3px solid var(--destaque);
     outline-offset: 2px;
 }
+
+button.botao-link {
+    width: 100%;
+    margin-top: 0;
+    background: transparent;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.botao-secundario {
+    background: transparent;
+    color: var(--destaque);
+    border: 1px solid var(--destaque);
+}
+
+.botao-secundario:hover {
+    background: var(--fundo);
+}
+
+dialog {
+    width: min(24rem, calc(100% - 2rem));
+    max-height: calc(100% - 2rem);
+    overflow-y: auto;
+    padding: 1.5rem;
+    background: var(--superficie);
+    color: var(--texto);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+}
+
+dialog::backdrop {
+    background: rgba(0, 0, 0, 0.5);
+}
+
+dialog h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.1rem;
+}
+
+.modal-botoes {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+}
+
+.modal-botoes button {
+    margin-top: 0;
+}
+
+#mensagem-cadastro {
+    margin: 0 0 0.5rem;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--erro);
+    border-radius: var(--raio);
+    background: var(--erro-fundo);
+    color: var(--erro);
+    font-size: 0.9rem;
+}
+
+#mensagem-cadastro:empty {
+    display: none;
+}

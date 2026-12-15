@@ -2,6 +2,7 @@ import { listarAlunos, cadastrarAluno, excluirAluno, editarAluno } from "../api/
 import { lerToken, apagarToken } from "../api/token.js";
 import { criarListaChips } from "./chips.js";
 import "./topbar.js";
+import { confirmar } from "./confirmar.js";
 
 const lista = document.querySelector("#lista-alunos");
 const mensagem = document.querySelector("#mensagem");
@@ -146,9 +147,10 @@ function aplicarFiltros() {
 }
 
 async function confirmarExclusao(aluno) {
-    const confirmado = window.confirm(
-        `Excluir "${aluno.nome}"? Os pagamentos e os vínculos com aulas desse aluno também serão apagados.`
-    );
+    const confirmado = await confirmar({
+        titulo: "Excluir aluno?",
+        mensagem: `"${aluno.nome}" será excluído, junto com os pagamentos e os vínculos com aulas. Esta ação não pode ser desfeita.`,
+    });
     if (!confirmado) {
         return;
     }

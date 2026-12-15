@@ -9,6 +9,7 @@ import {
 import { lerToken, apagarToken } from "../api/token.js";
 import { criarListaChips, mostrarTags } from "./chips.js";
 import { abrirSeletorTags } from "./seletor-tags.js";
+import { confirmar } from "./confirmar.js";
 
 const LIMITE_PAGAMENTOS = 5;
 
@@ -17,7 +18,6 @@ const alunoId = Number(new URLSearchParams(window.location.search).get("id"));
 const botaoSair = document.querySelector("#botao-sair");
 const mensagem = document.querySelector("#mensagem");
 const seloAluno = document.querySelector("#selo-aluno");
-
 const fichaNome = document.querySelector("#ficha-nome");
 const fichaContato = document.querySelector("#ficha-contato");
 const fichaObservacao = document.querySelector("#ficha-observacao");
@@ -25,7 +25,6 @@ const fichaTags = document.querySelector("#ficha-tags");
 const botaoEditar = document.querySelector("#botao-editar");
 const botaoEditarTags = document.querySelector("#botao-editar-tags");
 const avisoSalvo = document.querySelector("#aviso-salvo");
-
 const modalAluno = document.querySelector("#modal-aluno");
 const formAluno = document.querySelector("#form-aluno");
 const mensagemModal = document.querySelector("#mensagem-modal");
@@ -34,14 +33,12 @@ const campoContato = document.querySelector("#contato");
 const campoObservacao = document.querySelector("#observacao");
 const botaoSalvar = document.querySelector("#botao-salvar");
 const botaoCancelar = document.querySelector("#botao-cancelar");
-
 const botaoNovoPagamento = document.querySelector("#botao-novo-pagamento");
 const campoFiltroMes = document.querySelector("#filtro-mes");
 const botaoLimparFiltro = document.querySelector("#botao-limpar-filtro");
 const resumoPagamentos = document.querySelector("#resumo-pagamentos");
 const listaPagamentos = document.querySelector("#lista-pagamentos");
 const vazioPagamentos = document.querySelector("#vazio-pagamentos");
-
 const modalPagamento = document.querySelector("#modal-pagamento");
 const formPagamento = document.querySelector("#form-pagamento");
 const mensagemPagamento = document.querySelector("#mensagem-pagamento");
@@ -51,7 +48,6 @@ const campoDataPagamento = document.querySelector("#data-pagamento");
 const campoStatusPagamento = document.querySelector("#status-pagamento");
 const botaoSalvarPagamento = document.querySelector("#botao-salvar-pagamento");
 const botaoCancelarPagamento = document.querySelector("#botao-cancelar-pagamento");
-
 const modalEdicao = document.querySelector("#modal-editar-pagamento");
 const formEdicao = document.querySelector("#form-editar-pagamento");
 const mensagemEdicao = document.querySelector("#mensagem-editar-pagamento");
@@ -247,9 +243,10 @@ function abrirEdicaoPagamento(pagamento) {
 }
 
 async function confirmarExclusao(pagamento) {
-    const confirmado = window.confirm(
-        `Excluir o pagamento de ${formatarMes(pagamento.mes_referencia)} (${formatarValor(pagamento.valor)})?`
-    );
+    const confirmado = await confirmar({
+        titulo: "Excluir pagamento?",
+        mensagem: `O pagamento de ${formatarMes(pagamento.mes_referencia)} (${formatarValor(pagamento.valor)}) será excluído. Esta ação não pode ser desfeita.`,
+    });
     if (!confirmado) {
         return;
     }

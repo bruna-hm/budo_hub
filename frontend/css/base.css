@@ -444,3 +444,49 @@ body>main {
     font-size: 0.85rem;
     text-align: center;
 }
+
+dialog.dialogo-confirmacao {
+    width: min(26rem, calc(100% - 2rem));
+    padding: 1.5rem;
+    background: var(--superficie);
+    color: var(--texto);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+}
+
+dialog.dialogo-confirmacao::backdrop {
+    background: rgba(0, 0, 0, 0.5);
+}
+
+.dialogo-confirmacao h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.1rem;
+}
+
+.dialogo-confirmacao p {
+    margin: 0;
+    color: var(--texto-suave);
+    overflow-wrap: anywhere;
+}
+
+.dialogo-confirmacao .modal-botoes {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+}
+
+.dialogo-confirmacao .modal-botoes button {
+    margin-top: 0;
+}
+
+.dialogo-confirmacao .botao-secundario {
+    background: transparent;
+    color: var(--destaque);
+    border: 1px solid var(--destaque);
+}
+
+.botao-perigo {
+    background: var(--erro);
+    color: var(--erro-fundo);
+}

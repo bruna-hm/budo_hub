@@ -1,4 +1,5 @@
 import "./topbar.js";
+import { confirmar } from "./confirmar.js";
 import { buscarResumo } from "../api/resumo.js";
 import { listarNotas, criarNota, excluirNota } from "../api/notas.js";
 import { lerToken, apagarToken } from "../api/token.js";
@@ -28,14 +29,12 @@ const compacto = new Intl.NumberFormat("pt-BR", {
 
 const mensagem = document.querySelector("#mensagem");
 const botaoSair = document.querySelector("#botao-sair");
-
 const valorTotal = document.querySelector("#valor-total");
 const valorAtivos = document.querySelector("#valor-ativos");
 const valorPendentes = document.querySelector("#valor-pendentes");
 const detalhePendentes = document.querySelector("#detalhe-pendentes");
 const valorReceita = document.querySelector("#valor-receita");
 const detalheReceita = document.querySelector("#detalhe-receita");
-
 const grafico = document.querySelector("#grafico");
 const dica = document.querySelector("#dica");
 const dicaMes = document.querySelector("#dica-mes");
@@ -44,7 +43,6 @@ const anoExibidoTexto = document.querySelector("#ano-exibido");
 const botaoAnoAnterior = document.querySelector("#ano-anterior");
 const botaoAnoProximo = document.querySelector("#ano-proximo");
 const totalAno = document.querySelector("#total-ano");
-
 const formNota = document.querySelector("#form-nota");
 const campoNota = document.querySelector("#texto-nota");
 const contadorNota = document.querySelector("#contador-nota");
@@ -330,7 +328,10 @@ function mostrarNotas() {
 }
 
 async function confirmarExclusaoNota(nota) {
-    const confirmado = window.confirm("Excluir esta anotação?");
+    const confirmado = await confirmar({
+        titulo: "Excluir anotação?",
+        mensagem: "Esta anotação será excluída. Esta ação não pode ser desfeita.",
+    });
     if (!confirmado) {
         return;
     }

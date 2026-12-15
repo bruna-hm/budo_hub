@@ -11,6 +11,7 @@ import {
 } from "../api/tags.js";
 import { lerToken, apagarToken } from "../api/token.js";
 import { criarChip } from "./chips.js";
+import { confirmar } from "./confirmar.js";
 
 const PALETA = [
     { nome: "Índigo", cor: "#6366F1" },
@@ -31,7 +32,6 @@ const vazio = document.querySelector("#vazio");
 const botaoSair = document.querySelector("#botao-sair");
 const botaoNova = document.querySelector("#botao-nova");
 const botaoNovaCategoria = document.querySelector("#botao-nova-categoria");
-
 const modalTag = document.querySelector("#modal-tag");
 const tituloFormulario = document.querySelector("#titulo-formulario");
 const mensagemModal = document.querySelector("#mensagem-modal");
@@ -43,7 +43,6 @@ const paleta = document.querySelector("#paleta");
 const previa = document.querySelector("#previa");
 const botaoSalvar = document.querySelector("#botao-salvar");
 const botaoCancelar = document.querySelector("#botao-cancelar");
-
 const modalCategoria = document.querySelector("#modal-categoria");
 const tituloCategoria = document.querySelector("#titulo-categoria");
 const mensagemCategoria = document.querySelector("#mensagem-categoria");
@@ -319,9 +318,10 @@ function abrirRenomearCategoria(categoria) {
 }
 
 async function confirmarExclusao(tag) {
-    const confirmado = window.confirm(
-        `Excluir a tag "${tag.nome}"? Ela será removida de todos os alunos, aulas e pagamentos.`
-    );
+    const confirmado = await confirmar({
+        titulo: "Excluir tag?",
+        mensagem: `A tag "${tag.nome}" será removida de todos os alunos, aulas e pagamentos. Esta ação não pode ser desfeita.`,
+    });
     if (!confirmado) {
         return;
     }
@@ -336,9 +336,10 @@ async function confirmarExclusao(tag) {
 }
 
 async function confirmarExclusaoCategoria(categoria) {
-    const confirmado = window.confirm(
-        `Excluir a categoria "${categoria.nome}"? As tags dela não serão apagadas e ficarão sem categoria.`
-    );
+    const confirmado = await confirmar({
+        titulo: "Excluir categoria?",
+        mensagem: `A categoria "${categoria.nome}" será excluída. As tags dela não serão apagadas e ficarão sem categoria.`,
+    });
     if (!confirmado) {
         return;
     }

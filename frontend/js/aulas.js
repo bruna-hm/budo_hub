@@ -7,6 +7,7 @@ import {
 } from "../api/aulas.js";
 import { lerToken, apagarToken } from "../api/token.js";
 import { criarListaChips } from "./chips.js";
+import { confirmar } from "./confirmar.js";
 
 const ROTULOS_STATUS = {
     agendada: "Agendada",
@@ -23,7 +24,6 @@ const botaoNova = document.querySelector("#botao-nova");
 const campoFiltroMes = document.querySelector("#filtro-mes");
 const campoFiltroDia = document.querySelector("#filtro-dia");
 const botaoLimparFiltros = document.querySelector("#botao-limpar-filtros");
-
 const modal = document.querySelector("#modal-aula");
 const tituloFormulario = document.querySelector("#titulo-formulario");
 const mensagemModal = document.querySelector("#mensagem-modal");
@@ -158,9 +158,10 @@ function sairDaEdicao() {
 }
 
 async function confirmarExclusao(aula) {
-    const confirmado = window.confirm(
-        `Excluir a aula de ${formatarData(aula.data)}?`
-    );
+    const confirmado = await confirmar({
+        titulo: "Excluir aula?",
+        mensagem: `A aula de ${formatarData(aula.data)} será excluída. Esta ação não pode ser desfeita.`,
+    });
     if (!confirmado) {
         return;
     }
